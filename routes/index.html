@@ -975,6 +975,16 @@ async function candClimb(coords){
   const es = smooth(e, 3); let up = 0; for (let i = 1; i < es.length; i++) if (es[i] > es[i-1]) up += es[i] - es[i-1];
   return up;
 }
+async function pickBearings(start, D, shape, diff, N, off){
+  const all = [...Array(12)].map((_, i) => (off + i * 30) % 360), even = all.filter((_, i) => i % 2 === 0).slice(0, N);
+  if (diff === 'mod') return even;
+  const reach = shape === 'loop' ? 2 * D / (5.66 * 1.25) : shape === 'back' ? D / 2.5 : D / 1.3;
+  try{
+    const sc = await Promise.all(all.map(async b => { const e = await demElev([start, ...[0.25, 0.5, 0.75, 1].map(f => dest(start, b, reach * f))]); return {b, range:Math.max(...e) - Math.min(...e)}; }));
+    sc.sort((a, c) => diff === 'hard' ? c.range - a.range : a.range - c.range);
+    return sc.slice(0, N).map(s => s.b);
+  }catch(e){ return even; }
+}
 function openAuto(){
   if (!S.wps.length){ autoPending = true; setSheet(0); toast('Tap the map where the run starts'); return; }
   document.body.classList.add('auto'); $('#auto').hidden = false; $('#aForm').hidden = false; $('#aRes').hidden = true;
@@ -1008,9 +1018,10 @@ $('#aGo').onclick = async () => {
   const start = S.wps[0], D = +$('#aKm').value * 1000, shape = autoQ.shape, diff = autoQ.diff;
   if (!start) return;
   $('#aGo').disabled = true; $('#aGo').textContent = 'Planning…'; busy('Planning routes…', true);
-  const N = 6, off = autoSeed * 23; let done = 0;
+  const N = 6, off = autoSeed * 17; let done = 0;
+  const bearings = await pickBearings(start, D, shape, diff, N, off);
   const one = async k => {
-    const brg = (off + k * 360 / N) % 360, tri = shape === 'loop' && k % 2 === 1;
+    const brg = bearings[k % bearings.length], tri = shape === 'loop' && k % 2 === 1;
     const f = shape === 'loop' ? (tri ? 5.2 : 5.66) * 1.25 : shape === 'back' ? 2.5 : 1.3;
     let size = D / f, c = await routeCand(shapePts(start, shape, brg, size, tri));
     for (let it = 0; it < 2 && Math.abs(c.dist / D - 1) > 0.07; it++){ size /= c.dist / D; c = await routeCand(shapePts(start, shape, brg, size, tri)); }
@@ -1037,7 +1048,10 @@ $('#aGo').onclick = async () => {
   setData('auto', {type:'FeatureCollection', features:pick.map((c, i) => ({type:'Feature', properties:{i}, geometry:{type:'LineString', coordinates:c.coords}}))});
   const lvl = g => g == null ? null : g < 10 ? 'easy' : g < 20 ? 'mod' : 'hard';
   const shapeName = {loop:'Loop', back:'Out & back', oneway:'One way'}[shape];
-  $('#aRes').innerHTML = `<p class="sub">${pick.length} ${shapeName.toLowerCase()} options for ${+$('#aKm').value} km, sorted by how well they match. Tap one to preview it.</p>` +
+  const best = lvl(pick[0].gpk);
+  const warn = diff === 'hard' && best && best !== 'hard' ? `<p class="note" style="color:#ffb35c">The hilliest we found from here is ${DIFF[best][0].toLowerCase()} (${Math.round(pick[0].gpk)} m per km). For big climbs, start closer to Bom Jesus, Sameiro or Picoto.</p>`
+    : diff === 'easy' && best && best !== 'easy' ? `<p class="note" style="color:#ffb35c">The flattest we found from here is ${DIFF[best][0].toLowerCase()} (${Math.round(pick[0].gpk)} m per km). For flatter running, try starting by the river (Ecovia do Rio Este).</p>` : '';
+  $('#aRes').innerHTML = `<p class="sub">${pick.length} ${shapeName.toLowerCase()} options for ${+$('#aKm').value} km, sorted by how well they match. Tap one to preview it.</p>${warn}` +
     pick.map((c, i) => { const l = lvl(c.gpk);
       return `<div class="optc" data-i="${i}"><h4>Option ${'ABC'[i]}.${l ? `<span class="lvl ${l}">${DIFF[l][0]}</span>` : ''}</h4>
         <div class="st"><div><b>${km(c.dist)}</b><span>km</span></div><div><b>${c.up == null ? '–' : Math.round(c.up)}</b><span>m climb</span></div><div><b>${c.gpk == null ? '–' : Math.round(c.gpk)}</b><span>m per km</span></div><div><b>${fmtT(c.dist/1000*paceSec())}</b><span>at ${esc($('#pace').value)}</span></div></div>
