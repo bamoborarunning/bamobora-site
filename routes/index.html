@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css" rel="stylesheet">
 <style>
-/* VOICE: clean, editorial, quiet confidence
+/* VOICE: clean, editorial, quiet confidence (route line in BAMOBORA red)
    IDEA: a printed route card from a running journal, laid over a pale map of Braga
    PICTURE: full-screen light map with a black route line
    COLOUR & TYPE: white ground, black ink and logo, hairline rules, red kept only for warnings; OT Neue Montreal (site fonts)
@@ -333,7 +333,7 @@ function setupLayers(){
   add({id:'parks', type:'fill', source:'parks', paint:{'fill-color':'#8fc58d','fill-opacity':0.28}});
   add({id:'lit', type:'line', source:'lit', layout:round, paint:{'line-color':'#e0a400','line-width':2.5,'line-opacity':0.85,'line-dasharray':[1,1.6]}});
   add({id:'route-glow', type:'line', source:'route', layout:round, paint:{'line-color':'#ffffff','line-width':10,'line-opacity':0.95}});
-  add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#111111','line-width':4.5}});
+  add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#d2141e','line-width':4.5}});
   add({id:'grad-line', type:'line', source:'grad', layout:{...round, visibility:'none'}, paint:{'line-width':5,
     'line-color':['step',['abs',['get','g']],'#c4c4c0',3,'#6b6b6b',6,'#111111',10,'#d2141e']}});
   add({id:'route-hit', type:'line', source:'route', paint:{'line-color':'#000','line-width':22,'line-opacity':0}});
