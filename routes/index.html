@@ -136,9 +136,16 @@ td.k{font:700 20px var(--photo)}
 .wp{width:16px;height:16px;border-radius:50%;background:var(--paper);border:3px solid var(--tijolo);box-shadow:0 1px 4px #0003;cursor:grab}
 .wp.mid{width:14px;height:14px}
 .wp.tiny{width:10px;height:10px;border-width:2px}
-.wp.end{width:32px;height:32px;border-radius:0;display:grid;place-items:center;font:700 13px var(--photo);letter-spacing:.06em;color:var(--paper);background:var(--ink);border:2px solid var(--paper)}
+.wp.end{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--photo);letter-spacing:.06em;color:var(--paper);background:var(--ink);border:2px solid var(--paper)}
 .wp.fin{background:var(--paper);color:var(--ink);border-color:var(--ink)}
 .wp.sel{outline:2px solid var(--tijolo);outline-offset:3px}
+#flyhud{position:fixed;z-index:8;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:22px;background:var(--ground);border:1px solid var(--ink);padding:12px 12px 12px 22px;box-shadow:0 8px 30px #0000001f;max-width:calc(100% - 24px)}
+#flyhud b{display:block;font:700 34px/1 var(--photo);font-variant-numeric:tabular-nums;white-space:nowrap}
+#flyhud .tag{color:var(--muted);font-size:11px}
+#flyhud .acts{display:flex;gap:8px}
+#flyhud .btn{height:44px;padding:0 14px}
+body.flying #sheet{transform:translate(-50%,100%)!important}
+body.flying #ctrls,body.flying .search{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -157,6 +164,11 @@ td.k{font:700 20px var(--photo)}
 <div id="map" aria-label="Route map"></div>
 <div id="status" hidden></div>
 <div id="toast" role="status"></div>
+<div id="flyhud" hidden>
+  <div><b id="fDist">0.00</b><span class="tag">Km</span></div>
+  <div><b id="fAlt">–</b><span class="tag">M altitude</span></div>
+  <div class="acts"><button class="btn" id="fReplay" hidden>Replay</button><button class="btn red" id="fStop">Stop</button></div>
+</div>
 
 <div id="ctrls">
   <button class="fab" id="bLocate" aria-label="My location" title="My location"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -174,6 +186,7 @@ td.k{font:700 20px var(--photo)}
     <button class="tb" id="bLoop" aria-label="Close loop"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>Loop</button>
     <button class="tb" id="bBack" aria-label="Out and back"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Out-back</button>
     <button class="tb" id="bRev" aria-label="Reverse direction"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16l-4-4M17 20V4l4 4"/></svg>Reverse</button>
+    <button class="tb" id="bFly" aria-label="3D fly-through"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Fly 3D</button>
     <button class="tb red" id="bDel" aria-label="Delete selected point" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Delete pt</button>
     <button class="tb" id="bClear" aria-label="Clear route"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Clear</button>
   </div>
@@ -345,7 +358,7 @@ function setupLayers(){
   if (!map.getSource('dem')) map.addSource('dem', {type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
   map.setTerrain({source:'dem', exaggeration:1.3});
   try{ map.setFog({color:'#f0f0f0','high-color':'#e4e4e4','horizon-blend':0.08,'space-color':'#f0f0f0','star-intensity':0}); }catch(e){}
-  for (const id of ['route','grad','km','cursor','pois','lit','parks']) if (!map.getSource(id)) map.addSource(id, {type:'geojson', data:EMPTY});
+  for (const id of ['route','grad','km','cursor','pois','lit','parks','fly']) if (!map.getSource(id)) map.addSource(id, {type:'geojson', data:EMPTY});
   const add = l => { if (!map.getLayer(l.id)) map.addLayer(l); };
   const round = {'line-cap':'round','line-join':'round'};
   add({id:'parks', type:'fill', source:'parks', paint:{'fill-color':'#9fb89a','fill-opacity':0.3}});
@@ -354,6 +367,7 @@ function setupLayers(){
   add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#d2141e','line-width':4.5}});
   add({id:'grad-line', type:'line', source:'grad', layout:{...round, visibility:'none'}, paint:{'line-width':5,
     'line-color':['step',['abs',['get','g']],'#c4c4c0',3,'#7d7d7d',6,'#353535',10,'#d2141e']}});
+  add({id:'fly-line', type:'line', source:'fly', layout:round, paint:{'line-color':'#d2141e','line-width':6}});
   add({id:'route-hit', type:'line', source:'route', paint:{'line-color':'#000','line-width':22,'line-opacity':0}});
   add({id:'km-dot', type:'circle', source:'km', paint:{'circle-radius':10,'circle-color':'#fffbf0','circle-stroke-color':'#353535','circle-stroke-width':1.5}});
   add({id:'km-txt', type:'symbol', source:'km', layout:{'text-field':['get','k'],'text-size':10,'text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true,'icon-allow-overlap':true}, paint:{'text-color':'#353535'}});
@@ -379,6 +393,7 @@ function changed(){
   store.set('bmb-draft', {S, name:$('#rname').value, notes:$('#notes').value, id:curId});
 }
 function onMapClick(e){
+  if (fly) return;
   $('#results').hidden = true;
   const ll = [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)];
   const b = [[e.point.x-11, e.point.y-11], [e.point.x+11, e.point.y+11]];
@@ -423,7 +438,7 @@ function renderMarkers(){
 function updateButtons(){
   $('#bUndo').disabled = !hist.length; $('#bRedo').disabled = !fut.length;
   const n = S.wps.length;
-  $('#bLoop').disabled = n < 2; $('#bBack').disabled = n < 2; $('#bRev').disabled = n < 2; $('#bClear').disabled = !n;
+  $('#bLoop').disabled = n < 2; $('#bFly').disabled = n < 2; $('#bBack').disabled = n < 2; $('#bRev').disabled = n < 2; $('#bClear').disabled = !n;
   $('#bDel').hidden = sel < 0;
   $('#mode').innerHTML = mode === 's' ? '<b>SNAP</b>roads' : '<b>FREE</b>trails';
   $('#tPts').textContent = n;
@@ -844,6 +859,72 @@ $('#bCard').onclick = async () => {
     c.toBlob(b => { download(b, fname('png')); busy('Building card…', false); fitRoute(); }, 'image/png');
   }catch(e){ busy('Building card…', false); toast('Could not build the card'); }
 };
+
+/* ================= 3D FLY-THROUGH ================= */
+let fly = null;
+function bearingOf(a, b){ const y = Math.sin(rad(b[0]-a[0])) * Math.cos(rad(b[1])), x = Math.cos(rad(a[1]))*Math.sin(rad(b[1])) - Math.sin(rad(a[1]))*Math.cos(rad(b[1]))*Math.cos(rad(b[0]-a[0])); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+function pointAt(d){
+  const sm = route.samples; let i = Math.max(0, Math.min(sm.length-2, Math.floor(d / 20)));
+  while (i > 0 && sm[i].d > d) i--; while (i < sm.length-2 && sm[i+1].d < d) i++;
+  const a = sm[i], b = sm[i+1], t = b.d > a.d ? Math.max(0, Math.min(1, (d - a.d) / (b.d - a.d))) : 0;
+  const e = route.elev ? route.elev[i] + (route.elev[i+1] - route.elev[i]) * t : null;
+  return {p:[a.p[0] + (b.p[0]-a.p[0])*t, a.p[1] + (b.p[1]-a.p[1])*t], i, e};
+}
+function hud(d, e){ $('#fDist').textContent = km(d); $('#fAlt').textContent = e == null ? '–' : Math.round(e); }
+function startFly(){
+  const sm = route.samples;
+  if (!map || sm.length < 2) return toast('Draw a route first');
+  stopFly();
+  const D = sm[sm.length-1].d, dur = Math.min(75000, Math.max(14000, D / 1000 * 5500));
+  const st = {raf:0}; fly = st;
+  document.body.classList.add('flying'); $('#flyhud').hidden = false; $('#fReplay').hidden = true; $('#fStop').textContent = 'Stop';
+  map.setTerrain({source:'dem', exaggeration:1.6});
+  map.setPaintProperty('route-line', 'line-opacity', 0.35);
+  setData('fly', EMPTY); hud(0, route.elev ? route.elev[0] : null);
+  let b = bearingOf(sm[0].p, pointAt(Math.min(D, 150)).p);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ finishFly(st, b); return; }
+  map.flyTo({center:sm[0].p, zoom:16.3, pitch:68, bearing:b, duration:2000, essential:true});
+  map.once('moveend', () => {
+    if (fly !== st) return;
+    const t0 = performance.now();
+    const step = now => {
+      if (fly !== st) return;
+      const k = Math.min(1, (now - t0) / dur), d = D * k, c = pointAt(d);
+      const tb = bearingOf(c.p, pointAt(Math.min(D, d + 140)).p), diff = ((tb - b + 540) % 360) - 180;
+      b = (b + diff * 0.05 + 360) % 360;
+      map.jumpTo({center:c.p, bearing:b, pitch:68, zoom:16.3});
+      const done = sm.slice(0, c.i + 1).map(s => s.p); done.push(c.p);
+      setData('fly', {type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:done}});
+      setData('cursor', {type:'Feature', properties:{}, geometry:{type:'Point', coordinates:c.p}});
+      hud(d, c.e);
+      if (k < 1) st.raf = requestAnimationFrame(step); else finishFly(st, b);
+    };
+    st.raf = requestAnimationFrame(step);
+  });
+}
+function finishFly(st, b){
+  if (fly !== st) return;
+  const c = route.coords, bb = c.reduce((x, p) => x.extend(p), new mapboxgl.LngLatBounds(c[0], c[0]));
+  setData('fly', {type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:route.samples.map(s => s.p)}});
+  setData('cursor', EMPTY);
+  const s = lastStats || computeStats(); hud(s.dist, s.hasE ? s.mx : null);
+  $('#fAlt').nextElementSibling.textContent = s.hasE ? 'M max altitude' : 'M altitude';
+  map.fitBounds(bb, {padding:{top:120, bottom:140, left:50, right:50}, pitch:55, bearing:b, duration:2600, maxZoom:16});
+  $('#fReplay').hidden = false; $('#fStop').textContent = 'Close';
+}
+function stopFly(){
+  if (!fly) return;
+  cancelAnimationFrame(fly.raf); fly = null;
+  if (map && map.getLayer('route-line')){ map.setPaintProperty('route-line', 'line-opacity', 1); map.setTerrain({source:'dem', exaggeration:1.3}); }
+  setData('fly', EMPTY); setData('cursor', EMPTY);
+  $('#flyhud').hidden = true; $('#fAlt').nextElementSibling.textContent = 'M altitude';
+  document.body.classList.remove('flying'); setSheet(shState);
+  if (map) map.easeTo({pitch: is3d ? 60 : 0, bearing: is3d ? -20 : 0, duration:900});
+}
+$('#bFly').onclick = startFly;
+$('#fReplay').onclick = startFly;
+$('#fStop').onclick = () => { if ($('#fStop').textContent === 'Close'){ stopFly(); fitRoute(); } else stopFly(); };
+if (map) map.on('dragstart', e => { if (fly && e.originalEvent && $('#fReplay').hidden) stopFly(); });
 
 /* ================= BOOT ================= */
 const hdrEl = document.querySelector('header');
