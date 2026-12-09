@@ -4,147 +4,151 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>BAMOBORA Routes · Braga</title>
-<meta name="theme-color" content="#f0f0f0">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@800&display=swap" rel="stylesheet">
 <meta name="description" content="Plan running routes in Braga: snapped paths, elevation, splits, water and weather. By BAMOBORA.">
 <meta property="og:title" content="BAMOBORA Routes · Braga">
 <meta property="og:description" content="Plan running routes in Braga: elevation, splits, water and weather.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css" rel="stylesheet">
 <style>
-/* VOICE: the BAMOBORA store: quiet, squeezed type, hard edges
-   IDEA: a route sheet from the Training Division, printed on the site's grey paper
-   PICTURE: full-bleed light map with a Tijolo route line
-   COLOUR & TYPE: #f0f0f0 ground, Asfalto #353535 ink, BAMOBORA red #d2141e; OT Neue Montreal Ultra / Extra / Semi (site fonts)
-   LAYOUT: the site's header bar, map full-bleed, square controls, bottom sheet */
-@font-face{font-family:"BMB Ultra";src:url("../fonts/OTNeueMontreal-BoldUltraSqueezed.otf") format("opentype");font-weight:700;font-display:swap}
-@font-face{font-family:"BMB Extra";src:url("../fonts/OTNeueMontreal-BoldExtraSqueezed.otf") format("opentype");font-weight:700;font-display:swap}
-@font-face{font-family:"BMB Extra";src:url("../fonts/OTNeueMontreal-MediumExtraSqueezed.otf") format("opentype");font-weight:500;font-display:swap}
-@font-face{font-family:"BMB Semi";src:url("../fonts/OTNeueMontreal-BookSemiSqueezed.otf") format("opentype");font-weight:400;font-display:swap}
-@font-face{font-family:"BMB Semi";src:url("../fonts/OTNeueMontreal-MediumSemiSqueezed.otf") format("opentype");font-weight:500;font-display:swap}
-:root{--hh:150px;color-scheme:light;--ground:#f0f0f0;--panel:#e4e4e4;--line:#cfcfcf;--ink:#353535;--muted:#5c5c5c;--tijolo:#d2141e;--paper:#fffbf0;
-  --display:"BMB Ultra","Arial Narrow","Roboto Condensed",sans-serif;--photo:"BMB Extra","Arial Narrow","Roboto Condensed",sans-serif;--text:"BMB Semi","Helvetica Neue",Arial,sans-serif;
+/* VOICE: run-club energy, friendly and direct (Lucky Stride spirit: heavy tight caps ending in a full stop)
+   IDEA: a race-morning briefing card in BAMOBORA black and red
+   PICTURE: full-bleed dark map with a glowing red route
+   COLOUR & TYPE: black #0b0b0b, panels #151515, white ink, BAMOBORA red #d2141e for route and actions; Inter Tight 800 caps + Inter
+   LAYOUT: big centred wordmark, map full-bleed, thumb-zone toolbar, friendly bottom sheet with clear next steps */
+:root{--hh:150px;color-scheme:dark;--bg:#0b0b0b;--panel:#151515;--tile:#1d1d1d;--line:#2a2a2a;--ink:#ffffff;--muted:#9b9b9b;--red:#d2141e;--red2:#ff3340;
+  --head:"Inter Tight","Helvetica Neue",Arial,sans-serif;--text:Inter,"Helvetica Neue",Arial,sans-serif;
   --gx:max(16px,3.2vw);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:16px/1.5 var(--text);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid #337baf;outline-offset:3px}
-.tag{font-family:var(--photo);font-weight:500;font-size:12px;letter-spacing:.18em;text-transform:uppercase;line-height:1.15}
-.num{font-family:var(--photo);font-weight:700;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--red2);outline-offset:3px}
+.tag{font:600 12px var(--text);letter-spacing:.08em;text-transform:uppercase}
+.num{font-family:var(--head);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .mute{color:var(--muted)}
-svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #map{position:fixed;inset:0}
 .mapboxgl-ctrl-geolocate{display:none!important}
 .mapboxgl-ctrl-bottom-right{bottom:auto;top:calc(var(--hh) + 8px);right:auto;left:4px}
-header{position:fixed;top:0;left:0;right:0;z-index:5;padding-top:var(--st);background:linear-gradient(var(--ground) var(--st),transparent var(--st))}
-.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:clamp(14px,1.6vw,22px) var(--gx);background:var(--ground);border-bottom:1px solid var(--line)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;padding-top:var(--st);background:linear-gradient(#0b0b0b 60%,#0b0b0b00)}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:clamp(14px,1.6vw,22px) var(--gx);background:var(--bg);border-bottom:1px solid var(--line)}
 .hbar .l{justify-self:start;display:flex;gap:clamp(14px,2.6vw,36px)}
 .hbar .r{justify-self:end;display:flex;gap:clamp(14px,2.6vw,36px);align-items:center}
+.hbar a.tag:hover{color:var(--red2)}
+.hbar .here{color:var(--red2)}
+@media (max-width:420px){.hbar .opt{display:none}}
 .brand{display:block;line-height:0;flex:none}
 .brand img{width:clamp(170px,18vw,380px);height:auto;display:block}
-.hbar a.tag:hover{color:var(--muted)}
-@media (max-width:420px){.hbar .opt{display:none}}
-.hbar nav .here{border-bottom:1px solid currentColor;padding-bottom:2px}
-.search{position:relative;margin:10px auto 0;width:calc(100% - 2 * var(--gx));max-width:640px}
-#q{width:100%;height:46px;border:1px solid var(--line);border-radius:0;background:#f0f0f0f2;padding:0 14px;font:500 13px var(--photo);letter-spacing:.16em;text-transform:uppercase;outline:none;-webkit-appearance:none;appearance:none}
+.search{position:relative;margin:12px auto 0;width:calc(100% - 2 * var(--gx));max-width:640px}
+.search svg{position:absolute;left:16px;top:14px;color:var(--muted);pointer-events:none}
+#q{width:100%;height:50px;border:1px solid var(--line);border-radius:25px;background:#151515f2;padding:0 18px 0 48px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;box-shadow:0 6px 20px #0006}
 #q::placeholder{color:var(--muted)}
-#q:focus{border-color:var(--ink)}
-#results{position:absolute;top:50px;left:0;right:0;background:var(--ground);border:1px solid var(--ink)}
-#results button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;min-height:44px;font-size:16px}
+#q:focus{border-color:var(--red)}
+#results{position:absolute;top:56px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 40px #000a}
+#results button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;min-height:48px;font-size:16px}
 #results button:last-child{border:0}
 #results small{display:block;color:var(--muted);font-size:13px}
-#status{position:fixed;top:calc(var(--hh) + 12px);left:50%;transform:translateX(-50%);z-index:6;background:var(--ink);color:var(--ground);padding:9px 14px;font:500 12px var(--photo);letter-spacing:.18em;text-transform:uppercase}
-#toast{position:fixed;left:50%;top:calc(var(--hh) + 56px);transform:translate(-50%,-8px);z-index:9;background:var(--ink);color:var(--ground);font-size:15px;padding:12px 16px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+#status{position:fixed;top:calc(var(--hh) + 14px);left:50%;transform:translateX(-50%);z-index:6;background:var(--red);color:#fff;padding:8px 16px;border-radius:20px;font:600 13px var(--text);box-shadow:0 6px 20px #0008}
+#toast{position:fixed;left:50%;top:calc(var(--hh) + 60px);transform:translate(-50%,-8px);z-index:9;background:#fff;color:#0b0b0b;font-weight:600;font-size:15px;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;box-shadow:0 10px 30px #0008}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
-#ctrls{position:fixed;right:var(--gx);top:calc(var(--hh) + 10px);z-index:4;display:flex;flex-direction:column;transition:opacity .2s}
+#ctrls{position:fixed;right:var(--gx);top:calc(var(--hh) + 12px);z-index:4;display:flex;flex-direction:column;gap:8px;transition:opacity .2s}
 body[data-sheet="1"] #ctrls,body[data-sheet="2"] #ctrls{opacity:0;pointer-events:none}
-.fab{width:46px;height:46px;border:1px solid var(--line);margin-top:-1px;background:var(--ground);display:grid;place-items:center;padding:0;color:var(--ink)}
-.fab:first-child{margin-top:0}
-.fab.on{background:var(--ink);border-color:var(--ink);color:var(--ground)}
-.fab span{font:500 12px var(--photo);letter-spacing:.14em}
+.fab{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#151515f0;display:grid;place-items:center;padding:0;color:var(--ink);box-shadow:0 4px 14px #0008}
+.fab.on{background:var(--red);border-color:var(--red);color:#fff}
+.fab span{font:800 13px var(--head)}
 
-#sheet{position:fixed;z-index:7;bottom:0;left:50%;width:min(100%,640px);height:calc(100dvh - var(--hh) + 50px);background:var(--ground);border-top:1px solid var(--ink);box-shadow:0 -8px 30px #00000014;display:flex;flex-direction:column;transform:translate(-50%,calc(100% - 178px - var(--sb)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-@media (min-width:641px){#sheet{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+#sheet{position:fixed;z-index:7;bottom:0;left:50%;width:min(100%,640px);height:calc(100dvh - var(--hh) + 56px);background:var(--panel);border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0;box-shadow:0 -10px 40px #000c;display:flex;flex-direction:column;transform:translate(-50%,calc(100% - 196px - var(--sb)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #sheet.drag{transition:none}
-#toolbar{position:absolute;top:-60px;left:12px;right:12px;display:flex;overflow-x:auto;scrollbar-width:none}
+#toolbar{position:absolute;top:-66px;left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
 #toolbar::-webkit-scrollbar{display:none}
-.tb{flex:none;min-width:60px;height:52px;border:1px solid var(--line);margin-left:-1px;background:var(--ground);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 10px;font:500 11px var(--photo);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
-.tb:first-child{margin-left:0}
-.tb:disabled{color:#a9a9a9}
-.tb[hidden]{display:none}
-.tb.red{background:var(--tijolo);border-color:var(--tijolo);color:var(--paper)}
-#mode b{font:700 17px/1 var(--photo);letter-spacing:.06em}
+.tb{flex:none;min-width:58px;height:56px;border-radius:14px;border:1px solid var(--line);background:#151515f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 10px;font:600 11px var(--text);color:var(--ink);box-shadow:0 4px 14px #0008}
+.tb svg.i{width:20px;height:20px}
+.tb:disabled{opacity:.35}
+.tb.red{background:var(--red);border-color:var(--red);color:#fff}
+#mode b{font:800 15px/1 var(--head);letter-spacing:-.01em}
+#mode.free b{color:var(--red2)}
 #grab{padding:10px 0 4px;display:grid;place-items:center;touch-action:none;cursor:grab}
-#grab span{width:40px;height:3px;background:var(--line)}
-#peek{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:4px var(--gx) 0;touch-action:none}
-#peek b{display:block;color:var(--ink);font:700 clamp(34px,10vw,48px)/1 var(--photo);font-variant-numeric:tabular-nums;white-space:nowrap}
-#peek b em{font:500 12px var(--photo);letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:var(--muted);margin-left:5px}
-#peek label{display:block;margin-top:8px;font:500 11px var(--photo);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-#hint{padding:10px var(--gx) 10px;font-size:15px;color:var(--muted);min-height:30px}
-#tabs{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-#tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;height:46px;font:500 12px var(--photo);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-#tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
-#panes{flex:1;overflow-y:auto;padding:20px var(--gx) calc(28px + var(--sb));-webkit-overflow-scrolling:touch}
+#grab span{width:44px;height:5px;border-radius:3px;background:#3a3a3a}
+#peek{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:2px var(--gx) 0;touch-action:none}
+#peek b{display:block;font:800 clamp(30px,9vw,42px)/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#peek b em{font:600 13px var(--text);letter-spacing:0;font-style:normal;color:var(--muted);margin-left:4px}
+#peek label{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+#hint{display:flex;align-items:center;gap:10px;padding:12px var(--gx) 12px;font-size:15px;color:var(--muted);min-height:68px}
+#hint .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px #d2141e33}
+#acts{display:flex;gap:8px;padding:10px var(--gx) 12px;min-height:68px;align-items:center}
+#acts .btn{flex:1}
+#tabs{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 6px}
+#tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;height:48px;font:600 15px var(--text);color:var(--muted)}
+#tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
+#panes{flex:1;overflow-y:auto;padding:18px var(--gx) calc(28px + var(--sb));-webkit-overflow-scrolling:touch}
 .pane[hidden]{display:none}
-h3{margin:34px 0 14px;font:700 clamp(40px,11vw,56px)/.82 var(--display);text-transform:uppercase}
+h3{margin:30px 0 12px;font:800 clamp(28px,8vw,36px)/.95 var(--head);letter-spacing:-.035em;text-transform:uppercase}
 h3:first-child{margin-top:4px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
-.tile{padding:12px 10px 12px 0;border-bottom:1px solid var(--line)}
-.tile label{display:block;margin-bottom:8px;font:500 11px var(--photo);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.tile b{font:700 28px/1 var(--photo);white-space:nowrap}
+.sub{margin:-6px 0 12px;color:var(--muted);font-size:14px}
+.howto{background:var(--tile);border-radius:16px;padding:16px;display:grid;gap:12px;margin-bottom:6px}
+.howto div{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.howto b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 14px var(--head)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:var(--tile);border-radius:14px;padding:12px}
+.tile label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.tile b{font:800 24px/1.05 var(--head);letter-spacing:-.02em;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
-.in{height:46px;border:1px solid var(--line);border-radius:0;background:transparent;padding:0 12px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
-.in:focus{border-color:var(--ink)}
-textarea.in{height:auto;min-height:96px;padding:10px 12px;width:100%;resize:vertical}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 18px;border:1px solid var(--ink);border-radius:0;background:transparent;font:500 12px var(--photo);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);cursor:pointer}
-.btn:hover{background:var(--ink);color:var(--ground)}
-.btn.red{background:var(--ink);color:var(--ground)}
-.btn.red:hover{background:var(--tijolo);border-color:var(--tijolo);color:var(--paper)}
-.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
-.chk input{width:18px;height:18px;accent-color:var(--ink)}
-.chips{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.in{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--tile);padding:0 14px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;color-scheme:dark}
+.in:focus{border-color:var(--red)}
+textarea.in{height:auto;min-height:96px;padding:12px 14px;width:100%;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border:1px solid #3a3a3a;border-radius:24px;background:transparent;font:700 15px var(--text);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:var(--red2);border-color:var(--red2)}
+.btn svg.i{width:18px;height:18px}
+.link{display:inline-flex;gap:6px;align-items:center;font:600 14px var(--text);text-transform:uppercase;letter-spacing:.04em;border:0;background:none;padding:10px 0;border-bottom:1px solid currentColor}
+.chk{display:flex;align-items:center;gap:12px;min-height:48px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:44px;border:1px solid var(--ink);margin-left:-1px;background:transparent;padding:0 16px;font:500 12px var(--photo);letter-spacing:.16em;text-transform:uppercase}
-.chip:first-child{margin-left:0}
-.chip:hover{background:var(--ink);color:var(--ground)}
-.fig{position:relative;height:190px;background:var(--panel);margin-top:10px}
+.chip{flex:none;height:44px;border-radius:22px;border:1px solid #3a3a3a;background:var(--tile);padding:0 16px;font:600 14px var(--text)}
+.chip:hover{border-color:var(--red)}
+.fig{position:relative;height:190px;background:var(--tile);border-radius:14px;margin-top:8px;overflow:hidden}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#readout{position:absolute;top:8px;right:8px;font:500 12px var(--photo);letter-spacing:.12em;text-transform:uppercase;background:var(--ground);padding:5px 8px}
+#readout{position:absolute;top:10px;right:10px;font:600 13px var(--text);background:#0b0b0bdd;padding:5px 10px;border-radius:10px}
 #readout:empty{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:10px}
-.legend i{display:inline-block;width:16px;height:4px;margin-right:6px;vertical-align:middle}
+.legend i{display:inline-block;width:16px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 table{width:100%;border-collapse:collapse}
-th{font:500 11px var(--photo);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:right;padding:8px 4px;border-bottom:1px solid var(--ink)}
-td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+td{padding:11px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
-td.k{font:700 20px var(--photo)}
+td.k{font:800 18px var(--head)}
 .bar{display:grid;grid-template-columns:80px 1fr 44px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
-.bar div{height:6px;background:var(--panel);overflow:hidden}
-.bar div i{display:block;height:100%;background:var(--ink)}
+.bar div{height:8px;border-radius:4px;background:var(--tile);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--red)}
 .bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--muted);margin:10px 0 0}
 .item{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
 .item div{flex:1}
-.item b{display:block;font:700 20px/1.1 var(--photo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item b{display:block;font:800 18px/1.15 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item small{color:var(--muted);font-size:14px}
 .empty{color:var(--muted);font-size:15px;padding:8px 0}
-.wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:12px}
-.wp{width:16px;height:16px;border-radius:50%;background:var(--paper);border:3px solid var(--tijolo);box-shadow:0 1px 4px #0003;cursor:grab}
+.wx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.wp{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 2px 6px #000a;cursor:grab}
 .wp.mid{width:14px;height:14px}
 .wp.tiny{width:10px;height:10px;border-width:2px}
-.wp.end{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--photo);letter-spacing:.06em;color:var(--paper);background:var(--ink);border:2px solid var(--paper)}
-.wp.fin{background:var(--paper);color:var(--ink);border-color:var(--ink)}
-.wp.sel{outline:2px solid var(--tijolo);outline-offset:3px}
-#flyhud{position:fixed;z-index:8;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:22px;background:var(--ground);border:1px solid var(--ink);padding:12px 12px 12px 22px;box-shadow:0 8px 30px #0000001f;max-width:calc(100% - 24px)}
-#flyhud b{display:block;color:var(--ink);font:700 34px/1 var(--photo);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wp.end{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--head);color:#fff;background:var(--red);border:3px solid #fff}
+.wp.fin{background:#fff;color:#0b0b0b;border-color:var(--red)}
+.wp.sel{outline:3px solid #fff;outline-offset:3px}
+#flyhud{position:fixed;z-index:8;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:20px;background:#0b0b0bf0;border:1px solid var(--line);border-radius:20px;padding:12px 12px 12px 20px;box-shadow:0 10px 30px #000a;max-width:calc(100% - 24px)}
+#flyhud b{display:block;font:800 32px/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #flyhud .tag{color:var(--muted);font-size:11px}
 #flyhud .acts{display:flex;gap:8px}
-#flyhud .btn{height:44px;padding:0 14px}
+#flyhud .btn{height:44px;padding:0 16px}
 body.flying #sheet{transform:translate(-50%,100%)!important}
 body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-events:none}
 </style>
@@ -153,11 +157,12 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
 
 <header>
   <div class="hbar">
-    <nav class="l" aria-label="Main"><a class="tag" href="/">Site</a><span class="tag mute opt">Braga</span></nav>
-    <a class="brand" href="/" aria-label="BAMOBORA® home"><img src="../img/bamobora-wordmark-asfalto.svg" alt="BAMOBORA®"></a>
+    <nav class="l" aria-label="Main"><a class="tag" href="/">← Site</a><span class="tag mute opt">Braga</span></nav>
+    <a class="brand" href="/" aria-label="BAMOBORA® home"><img src="../img/bamobora-wordmark-nata.svg" alt="BAMOBORA®"></a>
     <nav class="r" aria-label="Section"><span class="tag here">Routes</span></nav>
   </div>
   <div class="search">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search a place in Braga" autocomplete="off" enterkeyhint="search" aria-label="Search places">
     <div id="results" hidden></div>
   </div>
@@ -197,17 +202,22 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
     <div><b class="num" id="sUp">0<em>m</em></b><label>Elevation gain</label></div>
     <div><b class="num" id="sTime">0:00</b><label>Est. time</label></div>
   </div>
-  <div id="hint">Tap the map to drop your start, or pick a start suggestion below.</div>
+  <div id="hint"><span class="dot"></span><span id="hintTxt">Tap the map to drop your start.</span></div>
+  <div id="acts" hidden>
+    <button class="btn red" id="aFly"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Fly 3D</button>
+    <button class="btn" id="aSave">Save route</button>
+    <button class="btn" id="aMore" aria-label="More details">Details</button>
+  </div>
   <nav id="tabs">
     <button data-t="run" class="on">Run</button><button data-t="splits">Splits</button><button data-t="info">Info</button><button data-t="routes">Routes</button>
   </nav>
   <div id="panes">
 
     <div class="pane" id="p-run">
-      <h3>Start suggestions</h3>
+      <div class="howto" id="howto"><div><b>1</b><span>Tap the map (or a start point below) to place your start.</span></div><div><b>2</b><span>Keep tapping to add points. The route follows streets and paths.</span></div><div><b>3</b><span>Check distance, climb and time, then save, share or fly it in 3D.</span></div></div>
+      <h3>Start points.</h3><p class="sub">Starting suggestions only, not fixed routes.</p>
       <div class="chips" id="presets"></div>
-      <p class="note">Starting points only, not fixed routes. Tapping one flies there and drops your start if the route is empty.</p>
-      <h3>Numbers</h3>
+            <h3>The numbers.</h3>
       <div class="grid">
         <div class="tile"><label>Elevation loss</label><b class="num" id="tDn">–</b></div>
         <div class="tile"><label>Max altitude</label><b class="num" id="tMax">–</b></div>
@@ -222,19 +232,19 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
         <span class="mute">min/km</span>
         <label class="chk"><input type="checkbox" id="gap"> Grade-adjusted</label>
       </div>
-      <h3>Elevation profile</h3>
+      <h3>Profile.</h3><p class="sub">Drag across it to find that point on the map.</p>
       <div class="fig"><canvas id="prof" aria-label="Elevation profile"></canvas><div id="readout"></div></div>
-      <div class="legend"><span><i style="background:#c4c4c0"></i>Flat &lt;3%</span><span><i style="background:#7d7d7d"></i>Rolling 3–6%</span><span><i style="background:#353535"></i>Steep 6–10%</span><span><i style="background:#d2141e"></i>Very steep 10%+</span></div>
-      <p class="note">Scrub the profile to find that point on the map. Grade-adjusted time is an estimate.</p>
+      <div class="legend"><span><i style="background:#5a5a5a"></i>Flat &lt;3%</span><span><i style="background:#bdbdbd"></i>Rolling 3–6%</span><span><i style="background:#ff7a7f"></i>Steep 6–10%</span><span><i style="background:#d2141e"></i>Very steep 10%+</span></div>
+      <p class="note">Grade-adjusted time is an estimate.</p>
     </div>
 
     <div class="pane" id="p-splits" hidden>
-      <h3>Per-km splits</h3>
+      <h3>Splits.</h3>
       <div id="splits"><p class="empty">Draw a route to see splits.</p></div>
     </div>
 
     <div class="pane" id="p-info" hidden>
-      <h3>Weather at run time</h3>
+      <h3>Weather.</h3>
       <div class="row">
         <input class="in" type="date" id="wDate" aria-label="Run date">
         <input class="in" type="time" id="wTime" step="3600" aria-label="Run time">
@@ -242,22 +252,22 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
       </div>
       <div id="wx"><p class="empty">Forecast for the route start (up to 16 days ahead).</p></div>
 
-      <h3>Route scan</h3>
-      <button class="btn" id="bScan">Scan for water, toilets, surface and lighting</button>
+      <h3>Route scan.</h3><p class="sub">Water, toilets, surface and street lighting along your route.</p>
+      <button class="btn red" id="bScan">Scan this route</button>
       <div id="scan"></div>
-      <h3>Map layers</h3>
-      <label class="chk"><input type="checkbox" id="lWater" checked> Drinking water <span class="legend"><i style="background:#337baf;width:10px;height:10px;border-radius:5px"></i></span></label>
-      <label class="chk"><input type="checkbox" id="lWc" checked> Toilets <span class="legend"><i style="background:#353535;width:10px;height:10px;border-radius:5px"></i></span></label>
-      <label class="chk"><input type="checkbox" id="lLit" checked> Lit streets on route <span class="legend"><i style="background:#c9962c"></i></span></label>
-      <label class="chk"><input type="checkbox" id="lPark" checked> Parks <span class="legend"><i style="background:#9fb89a"></i></span></label>
+      <h3>Layers.</h3>
+      <label class="chk"><input type="checkbox" id="lWater" checked> Drinking water <span class="legend"><i style="background:#4fb3ff;width:10px;height:10px;border-radius:5px"></i></span></label>
+      <label class="chk"><input type="checkbox" id="lWc" checked> Toilets <span class="legend"><i style="background:#ffffff;width:10px;height:10px;border-radius:5px"></i></span></label>
+      <label class="chk"><input type="checkbox" id="lLit" checked> Lit streets on route <span class="legend"><i style="background:#ffd27a"></i></span></label>
+      <label class="chk"><input type="checkbox" id="lPark" checked> Parks <span class="legend"><i style="background:#3f7a45"></i></span></label>
       <p class="note">Layers fill in after a scan. Data: OpenStreetMap via Overpass.</p>
 
-      <h3>Notes</h3>
+      <h3>Notes.</h3>
       <textarea class="in" id="notes" placeholder="Meeting point, warnings, vibe…"></textarea>
     </div>
 
     <div class="pane" id="p-routes" hidden>
-      <h3>This route</h3>
+      <h3>This route.</h3>
       <div class="row"><input class="in" id="rname" placeholder="Route name" style="flex:1"><button class="btn red" id="bSave">Save</button></div>
       <div class="row">
         <button class="btn" id="bLink">Copy share link</button>
@@ -269,7 +279,7 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
         <label class="btn" style="display:inline-flex;align-items:center">Import GPX<input type="file" id="fGpx" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden></label>
       </div>
       <input class="in" id="linkOut" readonly hidden style="width:100%">
-      <h3>Saved routes</h3>
+      <h3>Saved.</h3>
       <div id="saved"></div>
       <p class="note">Saved on this device only.</p>
     </div>
@@ -288,7 +298,7 @@ const TOKEN = 'pk.eyJ1IjoiZWR1cGludG8xMDEiLCJhIjoiY214Z29wbG5rMDV6azJ6cXlzM3ZsOW
    When set, requests go to PROXY_URL?path=/directions/...&<params>. Map tiles still use TOKEN. */
 const PROXY_URL = '';
 const BRAGA = [-8.4265, 41.5454];
-const STYLES = {base:'mapbox://styles/mapbox/light-v11', sat:'mapbox://styles/mapbox/satellite-streets-v12'};
+const STYLES = {base:'mapbox://styles/mapbox/dark-v11', sat:'mapbox://styles/mapbox/satellite-streets-v12'};
 const PRESETS = [
   ['Avenida da Liberdade',[-8.4222,41.5470]],['Parque da Ponte',[-8.4243,41.5418]],['Ecovia do Rio Este',[-8.4180,41.5372]],
   ['Bom Jesus do Monte',[-8.3773,41.5547]],['Sameiro',[-8.3696,41.5418]],['Monte Picoto',[-8.4060,41.5360]],['Estádio Municipal',[-8.4302,41.5627]]
@@ -343,7 +353,7 @@ let map;
 try{
   map = new mapboxgl.Map({container:'map', style:STYLES.base, center:BRAGA, zoom:14, preserveDrawingBuffer:true, attributionControl:false});
 }catch(e){
-  document.getElementById('map').innerHTML = '<p style="padding:120px 24px;color:#5c5c5c">The map could not start. Check the Mapbox token and that this page is served from an allowed URL.</p>';
+  document.getElementById('map').innerHTML = '<p style="padding:120px 24px;color:#9b9b9b">The map could not start. Check the Mapbox token and that this page is served from an allowed URL.</p>';
 }
 const geo = new mapboxgl.GeolocateControl({positionOptions:{enableHighAccuracy:true}, trackUserLocation:true, showUserHeading:true});
 if (map){
@@ -358,22 +368,22 @@ const EMPTY = {type:'FeatureCollection', features:[]};
 function setupLayers(){
   if (!map.getSource('dem')) map.addSource('dem', {type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
   map.setTerrain({source:'dem', exaggeration:1.3});
-  try{ map.setFog({color:'#f0f0f0','high-color':'#e4e4e4','horizon-blend':0.08,'space-color':'#f0f0f0','star-intensity':0}); }catch(e){}
+  try{ map.setFog({color:'#0b0b0b','high-color':'#1d1d1d','horizon-blend':0.08,'space-color':'#0b0b0b','star-intensity':0}); }catch(e){}
   for (const id of ['route','grad','km','cursor','pois','lit','parks','fly']) if (!map.getSource(id)) map.addSource(id, {type:'geojson', data:EMPTY});
   const add = l => { if (!map.getLayer(l.id)) map.addLayer(l); };
   const round = {'line-cap':'round','line-join':'round'};
-  add({id:'parks', type:'fill', source:'parks', paint:{'fill-color':'#9fb89a','fill-opacity':0.3}});
-  add({id:'lit', type:'line', source:'lit', layout:round, paint:{'line-color':'#c9962c','line-width':2.5,'line-opacity':0.85,'line-dasharray':[1,1.6]}});
-  add({id:'route-glow', type:'line', source:'route', layout:round, paint:{'line-color':'#fffbf0','line-width':10,'line-opacity':0.95}});
-  add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#d2141e','line-width':4.5}});
+  add({id:'parks', type:'fill', source:'parks', paint:{'fill-color':'#3f7a45','fill-opacity':0.35}});
+  add({id:'lit', type:'line', source:'lit', layout:round, paint:{'line-color':'#ffd27a','line-width':2.5,'line-opacity':0.85,'line-dasharray':[1,1.6]}});
+  add({id:'route-glow', type:'line', source:'route', layout:round, paint:{'line-color':'#d2141e','line-width':14,'line-blur':10,'line-opacity':0.45}});
+  add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#ff2b36','line-width':4.5}});
   add({id:'grad-line', type:'line', source:'grad', layout:{...round, visibility:'none'}, paint:{'line-width':5,
-    'line-color':['step',['abs',['get','g']],'#c4c4c0',3,'#7d7d7d',6,'#353535',10,'#d2141e']}});
-  add({id:'fly-line', type:'line', source:'fly', layout:round, paint:{'line-color':'#d2141e','line-width':6}});
+    'line-color':['step',['abs',['get','g']],'#5a5a5a',3,'#bdbdbd',6,'#ff7a7f',10,'#ff1f2d']}});
+  add({id:'fly-line', type:'line', source:'fly', layout:round, paint:{'line-color':'#ff2b36','line-width':6}});
   add({id:'route-hit', type:'line', source:'route', paint:{'line-color':'#000','line-width':22,'line-opacity':0}});
-  add({id:'km-dot', type:'circle', source:'km', paint:{'circle-radius':10,'circle-color':'#fffbf0','circle-stroke-color':'#353535','circle-stroke-width':1.5}});
-  add({id:'km-txt', type:'symbol', source:'km', layout:{'text-field':['get','k'],'text-size':10,'text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true,'icon-allow-overlap':true}, paint:{'text-color':'#353535'}});
-  add({id:'pois', type:'circle', source:'pois', paint:{'circle-radius':6,'circle-color':['match',['get','t'],'water','#337baf','#353535'],'circle-stroke-color':'#fffbf0','circle-stroke-width':2}});
-  add({id:'cursor', type:'circle', source:'cursor', paint:{'circle-radius':7,'circle-color':'#d2141e','circle-stroke-color':'#fffbf0','circle-stroke-width':3}});
+  add({id:'km-dot', type:'circle', source:'km', paint:{'circle-radius':10,'circle-color':'#0b0b0b','circle-stroke-color':'#ffffff','circle-stroke-width':1.5}});
+  add({id:'km-txt', type:'symbol', source:'km', layout:{'text-field':['get','k'],'text-size':10,'text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true,'icon-allow-overlap':true}, paint:{'text-color':'#ffffff'}});
+  add({id:'pois', type:'circle', source:'pois', paint:{'circle-radius':6,'circle-color':['match',['get','t'],'water','#4fb3ff','#ffffff'],'circle-stroke-color':'#0b0b0b','circle-stroke-width':2}});
+  add({id:'cursor', type:'circle', source:'cursor', paint:{'circle-radius':7,'circle-color':'#ffffff','circle-stroke-color':'#d2141e','circle-stroke-width':4}});
   draw(); drawGrad(); setPoi(); applyVis();
 }
 function setData(id, data){ const s = map && map.getSource(id); if (s) s.setData(data); }
@@ -441,7 +451,7 @@ function updateButtons(){
   const n = S.wps.length;
   $('#bLoop').disabled = n < 2; $('#bFly').disabled = n < 2; $('#bBack').disabled = n < 2; $('#bRev').disabled = n < 2; $('#bClear').disabled = !n;
   $('#bDel').hidden = sel < 0;
-  $('#mode').innerHTML = mode === 's' ? '<b>SNAP</b>roads' : '<b>FREE</b>trails';
+  $('#mode').innerHTML = mode === 's' ? '<b>Roads</b>Follow' : '<b>Free</b>Trails'; $('#mode').classList.toggle('free', mode !== 's');
   $('#tPts').textContent = n;
 }
 $('#bUndo').onclick = () => { if (!hist.length) return; fut.push(JSON.stringify(S)); S = JSON.parse(hist.pop()); sel = -1; changed(); };
@@ -555,9 +565,8 @@ function stats(){
   $('#tAvg').textContent = s.hasE ? `${s.avgClimb.toFixed(1)}%` : '–';
   $('#tSteep').textContent = s.hasE ? `${s.steep.toFixed(1)}%` : '–';
   const n = S.wps.length;
-  $('#hint').textContent = n === 0 ? 'Tap the map to drop your start, or pick a start suggestion below.'
-    : n === 1 ? 'Now tap where you want to run to. Tap the red line to add a point mid-route.'
-    : `${s.hasE ? `D− ${Math.round(s.dn)} m · ` : ''}at ${$('#pace').value}/km${$('#gap').checked ? ', grade-adjusted' : ''} · drag points to reshape`;
+  $('#hintTxt').textContent = n === 0 ? 'Tap the map to drop your start.' : 'Now tap where you want to run. Tap the red line to add a point in between.';
+  $('#hint').hidden = n >= 2; $('#acts').hidden = n < 2; $('#howto').hidden = n >= 2;
   renderSplits(s); drawProf();
 }
 function renderSplits(s){
@@ -576,19 +585,19 @@ function drawProf(){
   const dpr = devicePixelRatio || 1; prof.width = W*dpr; prof.height = H*dpr;
   const x = prof.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
   const sm = route.samples, e = route.elev;
-  x.font = '500 12px "BMB Extra", Arial, sans-serif'; x.fillStyle = '#5c5c5c';
+  x.font = '600 12px Inter, Arial, sans-serif'; x.fillStyle = '#9b9b9b';
   if (!e || sm.length < 2){ x.fillText(sm.length ? 'Loading elevation…' : 'Draw a route to see the profile', 14, H/2); return; }
   const L = 40, R = 10, T = 12, B = 22, D = sm[sm.length-1].d;
   let lo = Math.min(...e), hi = Math.max(...e); const span = Math.max(30, hi-lo); lo -= span*0.1; hi = lo + span*1.25;
   const X = d => L + (W-L-R) * d / D, Y = v => T + (H-T-B) * (1 - (v-lo)/(hi-lo));
-  x.strokeStyle = '#cfcfcf'; x.lineWidth = 1;
+  x.strokeStyle = '#2a2a2a'; x.lineWidth = 1;
   [lo + (hi-lo)*0.2, lo + (hi-lo)*0.8].forEach(v => { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(W-R, Y(v)); x.stroke(); x.fillText(Math.round(v) + ' m', 4, Y(v) - 4); });
   const stepKm = D > 30000 ? 5 : D > 12000 ? 2 : 1;
   for (let k = stepKm; k*1000 < D; k += stepKm){ if (W < 420 && D/1000/stepKm > 8 && k % (stepKm*2)) continue; x.fillText(k + '', X(k*1000) - 4, H - 6); }
-  const gr = x.createLinearGradient(0, T, 0, H-B); gr.addColorStop(0, 'rgba(53,53,53,.28)'); gr.addColorStop(1, 'rgba(53,53,53,.02)');
+  const gr = x.createLinearGradient(0, T, 0, H-B); gr.addColorStop(0, 'rgba(210,20,30,.6)'); gr.addColorStop(1, 'rgba(210,20,30,.03)');
   x.beginPath(); x.moveTo(X(0), Y(e[0])); sm.forEach((s, i) => x.lineTo(X(s.d), Y(e[i]))); x.lineTo(X(D), H-B); x.lineTo(X(0), H-B); x.closePath(); x.fillStyle = gr; x.fill();
-  x.beginPath(); sm.forEach((s, i) => i ? x.lineTo(X(s.d), Y(e[i])) : x.moveTo(X(s.d), Y(e[i]))); x.strokeStyle = '#353535'; x.lineWidth = 1.6; x.stroke();
-  if (curIdx >= 0 && curIdx < sm.length){ const cx = X(sm[curIdx].d); x.strokeStyle = '#d2141e'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, T); x.lineTo(cx, H-B); x.stroke(); x.fillStyle = '#d2141e'; x.beginPath(); x.arc(cx, Y(e[curIdx]), 4, 0, 7); x.fill(); }
+  x.beginPath(); sm.forEach((s, i) => i ? x.lineTo(X(s.d), Y(e[i])) : x.moveTo(X(s.d), Y(e[i]))); x.strokeStyle = '#ff2b36'; x.lineWidth = 2; x.stroke();
+  if (curIdx >= 0 && curIdx < sm.length){ const cx = X(sm[curIdx].d); x.strokeStyle = '#ffffff'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, T); x.lineTo(cx, H-B); x.stroke(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(cx, Y(e[curIdx]), 4, 0, 7); x.fill(); }
   prof._map = {L, R, W, D};
 }
 function scrub(ev){
@@ -607,7 +616,7 @@ const ro = new ResizeObserver(() => drawProf()); ro.observe(prof.parentElement);
 
 /* ================= BOTTOM SHEET ================= */
 const sheet = $('#sheet'); let shState = 0;
-function sheetOffsets(){ const h = sheet.offsetHeight; return [h - 178, Math.max(0, h - innerHeight*0.55), 0]; }
+function sheetOffsets(){ const h = sheet.offsetHeight; return [h - 196, Math.max(0, h - innerHeight*0.55), 0]; }
 function setSheet(st){ shState = st; document.body.dataset.sheet = st; sheet.style.transform = `translate(-50%, ${sheetOffsets()[st]}px)`; }
 (function(){
   let y0 = null, off0 = 0, cur = 0, t0 = 0;
@@ -734,7 +743,7 @@ $('#bScan').onclick = async () => {
     }
     const near = (arr) => arr.filter(p => sm.some((s, i) => i % 5 === 0 && hav(p, s.p) < 250)).length;
     const order = ['Asphalt','Paved','Gravel','Dirt','Unknown'];
-    $('#scan').innerHTML = `<h3>Surface</h3>${order.filter(o => counts[o]).map(o => { const pc = Math.round(counts[o] / pts.length * 100); return `<div class="bar"><span>${o}</span><div><i style="width:${pc}%"></i></div><span>${pc}%</span></div>`; }).join('')}
+    $('#scan').innerHTML = `<h3>Surface.</h3>${order.filter(o => counts[o]).map(o => { const pc = Math.round(counts[o] / pts.length * 100); return `<div class="bar"><span>${o}</span><div><i style="width:${pc}%"></i></div><span>${pc}%</span></div>`; }).join('')}
       <div class="bar"><span>Lit</span><div><i style="width:${matched ? Math.round(lit/matched*100) : 0}%;background:#c9962c"></i></div><span>${matched ? Math.round(lit/matched*100) : 0}%</span></div>
       <p class="note">${near(poi.water)} drinking fountains and ${near(poi.wc)} toilets within 250 m of the route. OpenStreetMap tags can be incomplete; untagged roads count as asphalt.</p>`;
     setPoi(); applyVis();
@@ -824,7 +833,7 @@ $('#bLink').onclick = async () => {
 
 /* ================= STORY CARD ================= */
 async function svgLogo(){
-  const img = new Image(); img.src = '../img/bamobora-wordmark-asfalto.svg';
+  const img = new Image(); img.src = '../img/bamobora-wordmark-nata.svg';
   await img.decode(); return img;
 }
 $('#bCard').onclick = async () => {
@@ -836,25 +845,25 @@ $('#bCard').onclick = async () => {
     const boxH = Math.min(ch, cw * MH / W), boxW = boxH * W / MH;
     fitRoute({top:(ch-boxH)/2 + 50, bottom:(ch-boxH)/2 + 50, left:(cw-boxW)/2 + 40, right:(cw-boxW)/2 + 40}, true);
     await new Promise(r => { const t = setTimeout(r, 5000); map.once('idle', () => { clearTimeout(t); r(); }); });
-    await document.fonts.load('700 120px "BMB Extra"'); await document.fonts.load('500 30px "BMB Extra"'); await document.fonts.load('700 120px "BMB Ultra"');
+    await document.fonts.load('800 120px "Inter Tight"'); await document.fonts.load('600 30px Inter');
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-    x.fillStyle = '#f0f0f0'; x.fillRect(0, 0, W, H); const track = v => { try{ x.letterSpacing = v; }catch(e){} };
+    x.fillStyle = '#0b0b0b'; x.fillRect(0, 0, W, H); const track = v => { try{ x.letterSpacing = v; }catch(e){} };
     const mc = map.getCanvas(), sx = mc.width / cw;
     x.drawImage(mc, (cw-boxW)/2*sx, (ch-boxH)/2*sx, boxW*sx, boxH*sx, 0, MY, W, MH);
-    let g = x.createLinearGradient(0, MY, 0, MY + 220); g.addColorStop(0, '#f0f0f0'); g.addColorStop(1, 'rgba(240,240,240,0)'); x.fillStyle = g; x.fillRect(0, MY, W, 220);
-    g = x.createLinearGradient(0, MY + MH - 320, 0, MY + MH); g.addColorStop(0, 'rgba(240,240,240,0)'); g.addColorStop(1, '#f0f0f0'); x.fillStyle = g; x.fillRect(0, MY + MH - 320, W, 320);
-    const lg = await svgLogo(); x.drawImage(lg, 64, 70, 400, 400 * (lg.naturalHeight || 77) / (lg.naturalWidth || 562));
-    x.fillStyle = '#353535'; x.font = '500 26px "BMB Extra"'; track('5px'); x.textAlign = 'right'; x.fillText('ROUTES · BRAGA', W - 64, 116); track('0px'); x.textAlign = 'left';
+    let g = x.createLinearGradient(0, MY, 0, MY + 220); g.addColorStop(0, '#0b0b0b'); g.addColorStop(1, 'rgba(11,11,11,0)'); x.fillStyle = g; x.fillRect(0, MY, W, 220);
+    g = x.createLinearGradient(0, MY + MH - 320, 0, MY + MH); g.addColorStop(0, 'rgba(11,11,11,0)'); g.addColorStop(1, '#0b0b0b'); x.fillStyle = g; x.fillRect(0, MY + MH - 320, W, 320);
+    const lg = await svgLogo();  x.drawImage(lg, 64, 70, 400, 400 * (lg.naturalHeight || 77) / (lg.naturalWidth || 562));
+    x.fillStyle = '#9b9b9b'; x.font = '600 26px Inter'; track('3px'); x.textAlign = 'right'; x.fillText('ROUTES · BRAGA', W - 64, 116); track('0px'); x.textAlign = 'left';
     const s = lastStats, nm = $('#rname').value.trim() || 'Route';
-    x.fillStyle = '#353535'; x.fillRect(64, 1392, W - 128, 2); x.font = '700 92px "BMB Ultra"'; x.fillText((nm.length > 30 ? nm.slice(0, 29) + '…' : nm).toUpperCase(), 64, 1484);
+    x.fillStyle = '#d2141e'; x.fillRect(64, 1392, 120, 8); x.fillStyle = '#ffffff'; track('-2px'); x.font = '800 84px "Inter Tight"'; x.fillText((nm.length > 22 ? nm.slice(0, 21) + '…' : nm).toUpperCase() + '.', 64, 1484); track('0px');
     const cols = [[km(s.dist), 'KM'], [s.hasE ? String(Math.round(s.up)) : '–', 'M D+'], [fmtT(s.time), `AT ${$('#pace').value}/KM`]];
-    cols.forEach((cc, i) => { const cx = 64 + i * 330; x.fillStyle = '#353535'; x.font = '700 120px "BMB Extra"'; x.fillText(cc[0], cx, 1620); x.fillStyle = '#5c5c5c'; x.font = '500 24px "BMB Extra"'; track('4px'); x.fillText(cc[1], cx, 1662); track('0px'); });
+    cols.forEach((cc, i) => { const cx = 64 + i * 330; x.fillStyle = '#ffffff'; track('-3px'); x.font = '800 104px "Inter Tight"'; x.fillText(cc[0], cx, 1620); track('2px'); x.fillStyle = '#9b9b9b'; x.font = '600 24px Inter'; x.fillText(cc[1], cx, 1662); track('0px'); });
     const e = route.elev, sm = route.samples;
     if (e){
       const L = 64, R = W - 64, T = 1690, B = 1840, lo = Math.min(...e), hi = Math.max(lo + 30, Math.max(...e)), D = sm[sm.length-1].d;
       const X = d => L + (R-L) * d / D, Y = v => B - (B-T) * (v-lo) / (hi-lo);
       x.beginPath(); x.moveTo(L, B); sm.forEach((p, i) => x.lineTo(X(p.d), Y(e[i]))); x.lineTo(R, B); x.closePath();
-      x.fillStyle = '#353535'; x.fill();
+      x.fillStyle = '#d2141e'; x.fill();
     }
     
     c.toBlob(b => { download(b, fname('png')); busy('Building card…', false); fitRoute(); }, 'image/png');
@@ -922,7 +931,9 @@ function stopFly(){
   document.body.classList.remove('flying'); setSheet(shState);
   if (map) map.easeTo({pitch: is3d ? 60 : 0, bearing: is3d ? -20 : 0, duration:900});
 }
-$('#bFly').onclick = startFly;
+$('#bFly').onclick = startFly; $('#aFly').onclick = startFly;
+$('#aSave').onclick = () => { $('#bSave').onclick(); };
+$('#aMore').onclick = () => setSheet(1);
 $('#fReplay').onclick = startFly;
 $('#fStop').onclick = () => { if ($('#fStop').textContent === 'Close'){ stopFly(); fitRoute(); } else stopFly(); };
 if (map) map.on('dragstart', e => { if (fly && e.originalEvent && $('#fReplay').hidden) stopFly(); });
