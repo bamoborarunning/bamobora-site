@@ -555,6 +555,26 @@ function fillNull(e){
   return out;
 }
 function smooth(e, w){ const h = Math.floor(w/2); return e.map((_, i) => { let s = 0, n = 0; for (let j = Math.max(0, i-h); j <= Math.min(e.length-1, i+h); j++){ s += e[j]; n++; } return s/n; }); }
+// Mapbox Terrain-RGB tiles: reliable elevation with the same token, no extra service limits.
+const demCache = new Map();
+function demTile(z, x, y){
+  const k = `${z}/${x}/${y}`;
+  if (!demCache.has(k)) demCache.set(k, (async () => {
+    const r = await fetch(`https://api.mapbox.com/v4/mapbox.terrain-rgb/${k}.pngraw?access_token=${TOKEN}`);
+    if (!r.ok) throw new Error(r.status);
+    const bmp = await createImageBitmap(await r.blob()), c = document.createElement('canvas');
+    c.width = bmp.width; c.height = bmp.height; const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(bmp, 0, 0);
+    return {w:bmp.width, d:g.getImageData(0, 0, bmp.width, bmp.height).data};
+  })().catch(e => { demCache.delete(k); throw e; }));
+  return demCache.get(k);
+}
+async function demElev(pts, z = 14){
+  const n = 2 ** z, idx = pts.map(p => { const lr = rad(p[1]), xf = (p[0] + 180) / 360 * n, yf = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n; return {xf, yf, tx:Math.floor(xf), ty:Math.floor(yf)}; });
+  const keys = [...new Set(idx.map(q => q.tx + '/' + q.ty))];
+  const tiles = {}; await Promise.all(keys.map(async k => { const [x, y] = k.split('/'); tiles[k] = await demTile(z, +x, +y); }));
+  return idx.map(q => { const t = tiles[q.tx + '/' + q.ty], px = Math.min(t.w-1, Math.floor((q.xf - q.tx) * t.w)), py = Math.min(t.w-1, Math.floor((q.yf - q.ty) * t.w)), i = (py * t.w + px) * 4;
+    return -10000 + (t.d[i] * 65536 + t.d[i+1] * 256 + t.d[i+2]) * 0.1; });
+}
 async function openMeteo(pts){
   const out = [];
   for (let i = 0; i < pts.length; i += 100){
@@ -575,6 +595,7 @@ async function elevate(v){
       const raw = sm.map(s => map.queryTerrainElevation(s.p, {exaggerated:false}));
       if (raw.filter(x => x == null).length <= raw.length * 0.1) e = fillNull(raw);
     }
+    if (!e){ try{ e = await demElev(sm.map(s => s.p)); }catch(err){ e = null; } }
     if (!e) e = await openMeteo(sm.map(s => s.p));
   }catch(err){ toast('Elevation unavailable, showing distance only'); e = null; }
   busy('Elevation…', false);
@@ -946,7 +967,8 @@ async function routeCand(pts){
 async function candClimb(coords){
   const sm = resample(coords, 50); if (sm.length < 2) return 0;
   let e = null;
-  try{ e = await openMeteo(sm.map(s => s.p)); }catch(err){
+  try{ e = await demElev(sm.map(s => s.p)); }catch(err){ try{ e = await openMeteo(sm.map(s => s.p)); }catch(err2){ e = null; } }
+  if (!e){
     if (map && map.getTerrain()){ const raw = sm.map(s => map.queryTerrainElevation(s.p, {exaggerated:false})); if (raw.filter(x => x == null).length <= raw.length*0.1) e = fillNull(raw); }
   }
   if (!e) return null;
@@ -1006,7 +1028,11 @@ $('#aGo').onclick = async () => {
     c.score = c.gpk == null ? de : diff === 'easy' ? c.gpk + de : diff === 'hard' ? Math.max(0, target - c.gpk) + de : Math.abs(c.gpk - target) + de; });
   res.sort((a, b) => a.score - b.score);
   const pick = [];
-  for (const c of res){ if (pick.every(p => Math.abs(p.dist - c.dist) / c.dist > 0.02 || Math.abs((p.up||0) - (c.up||0)) > 8)) pick.push(c); if (pick.length === 3) break; }
+  const pts40 = c => { const sm = resample(c.coords, Math.max(50, c.dist / 40)); return sm.map(s => s.p); };
+  res.forEach(c => c.s40 = pts40(c));
+  const overlap = (a, b) => a.s40.filter(p => b.s40.some(q => hav(p, q) < 90)).length / a.s40.length;
+  for (const c of res){ if (pick.every(p => overlap(c, p) < 0.7)) pick.push(c); if (pick.length === 3) break; }
+  for (const c of res){ if (pick.length >= 3) break; if (!pick.includes(c)) pick.push(c); }
   autoCands = pick; autoSeed++;
   setData('auto', {type:'FeatureCollection', features:pick.map((c, i) => ({type:'Feature', properties:{i}, geometry:{type:'LineString', coordinates:c.coords}}))});
   const lvl = g => g == null ? null : g < 10 ? 'easy' : g < 20 ? 'mod' : 'hard';
