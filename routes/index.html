@@ -14,14 +14,14 @@
 /* VOICE: the BAMOBORA store: quiet, squeezed type, hard edges
    IDEA: a route sheet from the Training Division, printed on the site's grey paper
    PICTURE: full-bleed light map with a Tijolo route line
-   COLOUR & TYPE: #f0f0f0 ground, Asfalto #353535 ink, Tijolo #a63737; OT Neue Montreal Ultra / Extra / Semi (site fonts)
+   COLOUR & TYPE: #f0f0f0 ground, Asfalto #353535 ink, BAMOBORA red #d2141e; OT Neue Montreal Ultra / Extra / Semi (site fonts)
    LAYOUT: the site's header bar, map full-bleed, square controls, bottom sheet */
 @font-face{font-family:"BMB Ultra";src:url("../fonts/OTNeueMontreal-BoldUltraSqueezed.otf") format("opentype");font-weight:700;font-display:swap}
 @font-face{font-family:"BMB Extra";src:url("../fonts/OTNeueMontreal-BoldExtraSqueezed.otf") format("opentype");font-weight:700;font-display:swap}
 @font-face{font-family:"BMB Extra";src:url("../fonts/OTNeueMontreal-MediumExtraSqueezed.otf") format("opentype");font-weight:500;font-display:swap}
 @font-face{font-family:"BMB Semi";src:url("../fonts/OTNeueMontreal-BookSemiSqueezed.otf") format("opentype");font-weight:400;font-display:swap}
 @font-face{font-family:"BMB Semi";src:url("../fonts/OTNeueMontreal-MediumSemiSqueezed.otf") format("opentype");font-weight:500;font-display:swap}
-:root{color-scheme:light;--ground:#f0f0f0;--panel:#e4e4e4;--line:#cfcfcf;--ink:#353535;--muted:#5c5c5c;--tijolo:#a63737;--paper:#fffbf0;
+:root{--hh:150px;color-scheme:light;--ground:#f0f0f0;--panel:#e4e4e4;--line:#cfcfcf;--ink:#353535;--muted:#5c5c5c;--tijolo:#d2141e;--paper:#fffbf0;
   --display:"BMB Ultra","Arial Narrow","Roboto Condensed",sans-serif;--photo:"BMB Extra","Arial Narrow","Roboto Condensed",sans-serif;--text:"BMB Semi","Helvetica Neue",Arial,sans-serif;
   --gx:max(16px,3.2vw);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -38,15 +38,17 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 
 #map{position:fixed;inset:0}
 .mapboxgl-ctrl-geolocate{display:none!important}
-.mapboxgl-ctrl-bottom-right{bottom:auto;top:calc(var(--st) + 128px);right:auto;left:4px}
+.mapboxgl-ctrl-bottom-right{bottom:auto;top:calc(var(--hh) + 8px);right:auto;left:4px}
 header{position:fixed;top:0;left:0;right:0;z-index:5;padding-top:var(--st);background:linear-gradient(var(--ground) var(--st),transparent var(--st))}
-.hbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px var(--gx);background:var(--ground);border-bottom:1px solid var(--line)}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:clamp(14px,1.6vw,22px) var(--gx);background:var(--ground);border-bottom:1px solid var(--line)}
+.hbar .l{justify-self:start;display:flex;gap:clamp(14px,2.6vw,36px)}
+.hbar .r{justify-self:end;display:flex;gap:clamp(14px,2.6vw,36px);align-items:center}
 .brand{display:block;line-height:0;flex:none}
-.brand img{width:118px;height:auto;display:block}
-.hbar nav{display:flex;gap:clamp(14px,2.6vw,36px);align-items:center}
-.hbar nav a:hover{color:var(--muted)}
+.brand img{width:clamp(170px,18vw,380px);height:auto;display:block}
+.hbar a.tag:hover{color:var(--muted)}
+@media (max-width:420px){.hbar .opt{display:none}}
 .hbar nav .here{border-bottom:1px solid currentColor;padding-bottom:2px}
-.search{position:relative;margin:10px var(--gx) 0;max-width:640px}
+.search{position:relative;margin:10px auto 0;width:calc(100% - 2 * var(--gx));max-width:640px}
 #q{width:100%;height:46px;border:1px solid var(--line);border-radius:0;background:#f0f0f0f2;padding:0 14px;font:500 13px var(--photo);letter-spacing:.16em;text-transform:uppercase;outline:none;-webkit-appearance:none;appearance:none}
 #q::placeholder{color:var(--muted)}
 #q:focus{border-color:var(--ink)}
@@ -54,18 +56,18 @@ header{position:fixed;top:0;left:0;right:0;z-index:5;padding-top:var(--st);backg
 #results button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 14px;min-height:44px;font-size:16px}
 #results button:last-child{border:0}
 #results small{display:block;color:var(--muted);font-size:13px}
-#status{position:fixed;top:calc(var(--st) + 132px);left:50%;transform:translateX(-50%);z-index:6;background:var(--ink);color:var(--ground);padding:9px 14px;font:500 12px var(--photo);letter-spacing:.18em;text-transform:uppercase}
-#toast{position:fixed;left:50%;top:calc(var(--st) + 176px);transform:translate(-50%,-8px);z-index:9;background:var(--ink);color:var(--ground);font-size:15px;padding:12px 16px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+#status{position:fixed;top:calc(var(--hh) + 12px);left:50%;transform:translateX(-50%);z-index:6;background:var(--ink);color:var(--ground);padding:9px 14px;font:500 12px var(--photo);letter-spacing:.18em;text-transform:uppercase}
+#toast{position:fixed;left:50%;top:calc(var(--hh) + 56px);transform:translate(-50%,-8px);z-index:9;background:var(--ink);color:var(--ground);font-size:15px;padding:12px 16px;opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
-#ctrls{position:fixed;right:var(--gx);top:calc(var(--st) + 128px);z-index:4;display:flex;flex-direction:column;transition:opacity .2s}
+#ctrls{position:fixed;right:var(--gx);top:calc(var(--hh) + 10px);z-index:4;display:flex;flex-direction:column;transition:opacity .2s}
 body[data-sheet="1"] #ctrls,body[data-sheet="2"] #ctrls{opacity:0;pointer-events:none}
 .fab{width:46px;height:46px;border:1px solid var(--line);margin-top:-1px;background:var(--ground);display:grid;place-items:center;padding:0;color:var(--ink)}
 .fab:first-child{margin-top:0}
 .fab.on{background:var(--ink);border-color:var(--ink);color:var(--ground)}
 .fab span{font:500 12px var(--photo);letter-spacing:.14em}
 
-#sheet{position:fixed;z-index:7;bottom:0;left:50%;width:min(100%,640px);height:calc(100dvh - var(--st) - 72px);background:var(--ground);border-top:1px solid var(--ink);box-shadow:0 -8px 30px #00000014;display:flex;flex-direction:column;transform:translate(-50%,calc(100% - 178px - var(--sb)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#sheet{position:fixed;z-index:7;bottom:0;left:50%;width:min(100%,640px);height:calc(100dvh - var(--hh) + 50px);background:var(--ground);border-top:1px solid var(--ink);box-shadow:0 -8px 30px #00000014;display:flex;flex-direction:column;transform:translate(-50%,calc(100% - 178px - var(--sb)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 @media (min-width:641px){#sheet{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 #sheet.drag{transition:none}
 #toolbar{position:absolute;top:-60px;left:12px;right:12px;display:flex;overflow-x:auto;scrollbar-width:none}
@@ -143,8 +145,9 @@ td.k{font:700 20px var(--photo)}
 
 <header>
   <div class="hbar">
+    <nav class="l" aria-label="Main"><a class="tag" href="/">Site</a><span class="tag mute opt">Braga</span></nav>
     <a class="brand" href="/" aria-label="BAMOBORA® home"><img src="../img/bamobora-wordmark-asfalto.svg" alt="BAMOBORA®"></a>
-    <nav aria-label="Main"><span class="tag here">Routes</span><span class="tag mute">Braga</span><a class="tag" href="/">Site</a></nav>
+    <nav class="r" aria-label="Section"><span class="tag here">Routes</span></nav>
   </div>
   <div class="search">
     <input id="q" type="search" placeholder="Search a place in Braga" autocomplete="off" enterkeyhint="search" aria-label="Search places">
@@ -207,7 +210,7 @@ td.k{font:700 20px var(--photo)}
       </div>
       <h3>Elevation profile</h3>
       <div class="fig"><canvas id="prof" aria-label="Elevation profile"></canvas><div id="readout"></div></div>
-      <div class="legend"><span><i style="background:#c4c4c0"></i>Flat &lt;3%</span><span><i style="background:#7d7d7d"></i>Rolling 3–6%</span><span><i style="background:#353535"></i>Steep 6–10%</span><span><i style="background:#a63737"></i>Very steep 10%+</span></div>
+      <div class="legend"><span><i style="background:#c4c4c0"></i>Flat &lt;3%</span><span><i style="background:#7d7d7d"></i>Rolling 3–6%</span><span><i style="background:#353535"></i>Steep 6–10%</span><span><i style="background:#d2141e"></i>Very steep 10%+</span></div>
       <p class="note">Scrub the profile to find that point on the map. Grade-adjusted time is an estimate.</p>
     </div>
 
@@ -348,14 +351,14 @@ function setupLayers(){
   add({id:'parks', type:'fill', source:'parks', paint:{'fill-color':'#9fb89a','fill-opacity':0.3}});
   add({id:'lit', type:'line', source:'lit', layout:round, paint:{'line-color':'#c9962c','line-width':2.5,'line-opacity':0.85,'line-dasharray':[1,1.6]}});
   add({id:'route-glow', type:'line', source:'route', layout:round, paint:{'line-color':'#fffbf0','line-width':10,'line-opacity':0.95}});
-  add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#a63737','line-width':4.5}});
+  add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#d2141e','line-width':4.5}});
   add({id:'grad-line', type:'line', source:'grad', layout:{...round, visibility:'none'}, paint:{'line-width':5,
-    'line-color':['step',['abs',['get','g']],'#c4c4c0',3,'#7d7d7d',6,'#353535',10,'#a63737']}});
+    'line-color':['step',['abs',['get','g']],'#c4c4c0',3,'#7d7d7d',6,'#353535',10,'#d2141e']}});
   add({id:'route-hit', type:'line', source:'route', paint:{'line-color':'#000','line-width':22,'line-opacity':0}});
   add({id:'km-dot', type:'circle', source:'km', paint:{'circle-radius':10,'circle-color':'#fffbf0','circle-stroke-color':'#353535','circle-stroke-width':1.5}});
   add({id:'km-txt', type:'symbol', source:'km', layout:{'text-field':['get','k'],'text-size':10,'text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true,'icon-allow-overlap':true}, paint:{'text-color':'#353535'}});
   add({id:'pois', type:'circle', source:'pois', paint:{'circle-radius':6,'circle-color':['match',['get','t'],'water','#337baf','#353535'],'circle-stroke-color':'#fffbf0','circle-stroke-width':2}});
-  add({id:'cursor', type:'circle', source:'cursor', paint:{'circle-radius':7,'circle-color':'#a63737','circle-stroke-color':'#fffbf0','circle-stroke-width':3}});
+  add({id:'cursor', type:'circle', source:'cursor', paint:{'circle-radius':7,'circle-color':'#d2141e','circle-stroke-color':'#fffbf0','circle-stroke-width':3}});
   draw(); drawGrad(); setPoi(); applyVis();
 }
 function setData(id, data){ const s = map && map.getSource(id); if (s) s.setData(data); }
@@ -569,7 +572,7 @@ function drawProf(){
   const gr = x.createLinearGradient(0, T, 0, H-B); gr.addColorStop(0, 'rgba(53,53,53,.28)'); gr.addColorStop(1, 'rgba(53,53,53,.02)');
   x.beginPath(); x.moveTo(X(0), Y(e[0])); sm.forEach((s, i) => x.lineTo(X(s.d), Y(e[i]))); x.lineTo(X(D), H-B); x.lineTo(X(0), H-B); x.closePath(); x.fillStyle = gr; x.fill();
   x.beginPath(); sm.forEach((s, i) => i ? x.lineTo(X(s.d), Y(e[i])) : x.moveTo(X(s.d), Y(e[i]))); x.strokeStyle = '#353535'; x.lineWidth = 1.6; x.stroke();
-  if (curIdx >= 0 && curIdx < sm.length){ const cx = X(sm[curIdx].d); x.strokeStyle = '#a63737'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, T); x.lineTo(cx, H-B); x.stroke(); x.fillStyle = '#a63737'; x.beginPath(); x.arc(cx, Y(e[curIdx]), 4, 0, 7); x.fill(); }
+  if (curIdx >= 0 && curIdx < sm.length){ const cx = X(sm[curIdx].d); x.strokeStyle = '#d2141e'; x.lineWidth = 1; x.beginPath(); x.moveTo(cx, T); x.lineTo(cx, H-B); x.stroke(); x.fillStyle = '#d2141e'; x.beginPath(); x.arc(cx, Y(e[curIdx]), 4, 0, 7); x.fill(); }
   prof._map = {L, R, W, D};
 }
 function scrub(ev){
@@ -829,7 +832,7 @@ $('#bCard').onclick = async () => {
     const s = lastStats, nm = $('#rname').value.trim() || 'Route';
     x.fillStyle = '#353535'; x.fillRect(64, 1392, W - 128, 2); x.font = '700 92px "BMB Ultra"'; x.fillText((nm.length > 30 ? nm.slice(0, 29) + '…' : nm).toUpperCase(), 64, 1484);
     const cols = [[km(s.dist), 'KM'], [s.hasE ? String(Math.round(s.up)) : '–', 'M D+'], [fmtT(s.time), `AT ${$('#pace').value}/KM`]];
-    cols.forEach((cc, i) => { const cx = 64 + i * 330; x.fillStyle = i === 0 ? '#a63737' : '#353535'; x.font = '700 120px "BMB Extra"'; x.fillText(cc[0], cx, 1620); x.fillStyle = '#5c5c5c'; x.font = '500 24px "BMB Extra"'; track('4px'); x.fillText(cc[1], cx, 1662); track('0px'); });
+    cols.forEach((cc, i) => { const cx = 64 + i * 330; x.fillStyle = i === 0 ? '#d2141e' : '#353535'; x.font = '700 120px "BMB Extra"'; x.fillText(cc[0], cx, 1620); x.fillStyle = '#5c5c5c'; x.font = '500 24px "BMB Extra"'; track('4px'); x.fillText(cc[1], cx, 1662); track('0px'); });
     const e = route.elev, sm = route.samples;
     if (e){
       const L = 64, R = W - 64, T = 1690, B = 1840, lo = Math.min(...e), hi = Math.max(lo + 30, Math.max(...e)), D = sm[sm.length-1].d;
@@ -843,6 +846,9 @@ $('#bCard').onclick = async () => {
 };
 
 /* ================= BOOT ================= */
+const hdrEl = document.querySelector('header');
+const setHH = () => document.documentElement.style.setProperty('--hh', hdrEl.offsetHeight + 'px');
+new ResizeObserver(() => { setHH(); setSheet(shState); }).observe(hdrEl); setHH();
 $('#pace').value = store.get('bmb-pace', '5:00'); $('#gap').checked = !!store.get('bmb-gap', false);
 renderSaved();
 let booted = false;
