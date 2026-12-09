@@ -152,6 +152,36 @@ td.k{font:800 18px var(--head)}
 #flyhud .btn{height:44px;padding:0 16px}
 body.flying #sheet{transform:translate(-50%,100%)!important}
 body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-events:none}
+#auto{position:fixed;z-index:8;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,640px);max-height:72dvh;overflow-y:auto;background:var(--panel);border-top:2px solid var(--red);box-shadow:0 -10px 40px #000c;padding:18px var(--gx) calc(20px + var(--sb))}
+#auto .ahead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#auto .ahead h3{margin:0}
+#auto .x{width:44px;height:44px;border:1px solid var(--line);background:none;color:var(--ink);font-size:18px}
+.q{margin:18px 0}
+.q>label{display:flex;justify-content:space-between;align-items:baseline;font:600 12px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.q>label b{font:800 28px/1 var(--head);letter-spacing:-.02em;color:var(--ink);text-transform:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.seg button{min-height:60px;border:0;border-right:1px solid var(--line);background:#0b0b0b;color:var(--ink);font:700 14px var(--text);padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.seg button:last-child{border-right:0}
+.seg button small{font:500 12px var(--text);color:var(--muted)}
+.seg button.on{background:var(--red);color:#fff}
+.seg button.on small{color:#ffd9db}
+#aKm{width:100%;accent-color:var(--red);height:32px}
+.kmchips{display:flex;gap:0;margin-top:8px;border:1px solid var(--line)}
+.kmchips button{flex:1;height:42px;border:0;border-right:1px solid var(--line);background:#0b0b0b;color:var(--ink);font:700 14px var(--text)}
+.kmchips button:last-child{border-right:0}
+.wide{width:100%}
+#auto .btn{border-radius:0}
+.optc{border:1px solid var(--line);padding:14px;margin:10px 0;background:#0b0b0b;display:grid;gap:10px;cursor:pointer}
+.optc.on{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.optc h4{margin:0;font:800 22px/1 var(--head);letter-spacing:-.02em;text-transform:uppercase}
+.optc .st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.optc .st b{display:block;font:800 20px/1.05 var(--head);white-space:nowrap}
+.optc .st span{font-size:12px;color:var(--muted)}
+.lvl{display:inline-block;font:700 11px var(--text);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border:1px solid currentColor;margin-left:8px;vertical-align:middle}
+.lvl.easy{color:#7fd38a}.lvl.mod{color:#ffb35c}.lvl.hard{color:var(--red2)}
+#hint .btn{margin-left:auto;height:40px;padding:0 14px;border-radius:0;font-size:13px;flex:none}
+body.auto #sheet{transform:translate(-50%,100%)!important}
+body.auto #ctrls,body.auto .search,body.auto #toolbar{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -171,6 +201,21 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
 <div id="map" aria-label="Route map"></div>
 <div id="status" hidden></div>
 <div id="toast" role="status"></div>
+<section id="auto" hidden aria-label="Auto-plan">
+  <div class="ahead"><h3>Auto-plan.</h3><button class="x" id="aClose" aria-label="Close">✕</button></div>
+  <div id="aForm">
+    <p class="sub" id="aSub">From your start point. You'll get 3 routes to choose from.</p>
+    <div class="q"><label>1 · Start and finish in the same spot?</label>
+      <div class="seg" data-k="shape"><button data-v="loop" class="on">Yes, loop<small>Same start &amp; finish</small></button><button data-v="back">Out &amp; back<small>Turn around halfway</small></button><button data-v="oneway">No<small>Finish elsewhere</small></button></div></div>
+    <div class="q"><label>2 · Distance <b id="aKmOut">8 km</b></label>
+      <input type="range" id="aKm" min="2" max="42" step="0.5" value="8" aria-label="Distance in km">
+      <div class="kmchips"><button data-km="5">5</button><button data-km="8">8</button><button data-km="10">10</button><button data-km="15">15</button><button data-km="21.1">21.1</button></div></div>
+    <div class="q"><label>3 · Difficulty</label>
+      <div class="seg" data-k="diff"><button data-v="easy">Easy<small>Mostly flat</small></button><button data-v="mod" class="on">Moderate<small>Some hills</small></button><button data-v="hard">Hard<small>Big climbs</small></button></div></div>
+    <button class="btn red wide" id="aGo">Plan 3 routes</button>
+  </div>
+  <div id="aRes" hidden></div>
+</section>
 <div id="flyhud" hidden>
   <div><b id="fDist">0.00</b><span class="tag">Km</span></div>
   <div><b id="fAlt">–</b><span class="tag">M altitude</span></div>
@@ -189,6 +234,7 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
   <div id="toolbar">
     <button class="tb" id="bUndo" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
     <button class="tb" id="bRedo" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>Redo</button>
+    <button class="tb" id="bAuto" aria-label="Auto-plan routes"><svg class="i" viewBox="0 0 24 24"><path d="M4 20L14 10M14 10l2-2M17 3v3M20 6h-3M17 6l2 2M20 12v2M21 13h-2M9 4v2M10 5H8"/></svg>Auto plan</button>
     <button class="tb" id="mode" aria-label="Routing mode"><b>SNAP</b>roads</button>
     <button class="tb" id="bLoop" aria-label="Close loop"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>Loop</button>
     <button class="tb" id="bBack" aria-label="Out and back"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Out-back</button>
@@ -203,7 +249,7 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
     <div><b class="num" id="sUp">0<em>m</em></b><label>Elevation gain</label></div>
     <div><b class="num" id="sTime">0:00</b><label>Est. time</label></div>
   </div>
-  <div id="hint"><span class="dot"></span><span id="hintTxt">Tap the map to drop your start.</span></div>
+  <div id="hint"><span class="dot"></span><span id="hintTxt">Tap the map to drop your start.</span><button class="btn red" id="hAuto" hidden>Auto-plan</button></div>
   <div id="acts" hidden>
     <button class="btn red" id="aFly"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Fly 3D</button>
     <button class="btn" id="aSave">Save route</button>
@@ -215,7 +261,7 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
   <div id="panes">
 
     <div class="pane" id="p-run">
-      <div class="howto" id="howto"><div><b>1</b><span>Tap the map (or a start point below) to place your start.</span></div><div><b>2</b><span>Keep tapping to add points. The route follows streets and paths.</span></div><div><b>3</b><span>Check distance, climb and time, then save, share or fly it in 3D.</span></div></div>
+      <div class="howto" id="howto"><div><b>1</b><span>Tap the map (or a start point below) to place your start.</span></div><div><b>2</b><span>Keep tapping to add points. The route follows streets and paths.</span></div><div><b>3</b><span>Check distance, climb and time, then save, share or fly it in 3D.</span></div><div><b>★</b><span>Short on time? Tap <strong>Auto plan</strong>: choose loop or not, the km and the difficulty, and pick one of 3 suggested routes.</span></div></div>
       <h3>Start points.</h3><p class="sub">Starting suggestions only, not fixed routes.</p>
       <div class="chips" id="presets"></div>
             <h3>The numbers.</h3>
@@ -370,7 +416,7 @@ function setupLayers(){
   if (!map.getSource('dem')) map.addSource('dem', {type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
   map.setTerrain({source:'dem', exaggeration:1.3});
   try{ map.setFog({color:'#0b0b0b','high-color':'#1d1d1d','horizon-blend':0.08,'space-color':'#0b0b0b','star-intensity':0}); }catch(e){}
-  for (const id of ['route','grad','km','cursor','pois','lit','parks','fly']) if (!map.getSource(id)) map.addSource(id, {type:'geojson', data:EMPTY});
+  for (const id of ['route','grad','km','cursor','pois','lit','parks','fly','auto']) if (!map.getSource(id)) map.addSource(id, {type:'geojson', data:EMPTY});
   const add = l => { if (!map.getLayer(l.id)) map.addLayer(l); };
   const round = {'line-cap':'round','line-join':'round'};
   add({id:'parks', type:'fill', source:'parks', paint:{'fill-color':'#3f7a45','fill-opacity':0.35}});
@@ -379,6 +425,7 @@ function setupLayers(){
   add({id:'route-line', type:'line', source:'route', layout:round, paint:{'line-color':'#ff2b36','line-width':4.5}});
   add({id:'grad-line', type:'line', source:'grad', layout:{...round, visibility:'none'}, paint:{'line-width':5,
     'line-color':['step',['abs',['get','g']],'#5a5a5a',3,'#bdbdbd',6,'#ff7a7f',10,'#ff1f2d']}});
+  add({id:'auto-line', type:'line', source:'auto', layout:{'line-cap':'round','line-join':'round','line-sort-key':['case',['==',['get','i'],autoSel],1,0]}, paint:{'line-color':['case',['==',['get','i'],autoSel],'#ff2b36','#8a8a8a'],'line-width':['case',['==',['get','i'],autoSel],5,3],'line-opacity':['case',['==',['get','i'],autoSel],1,0.7]}});
   add({id:'fly-line', type:'line', source:'fly', layout:round, paint:{'line-color':'#ff2b36','line-width':6}});
   add({id:'route-hit', type:'line', source:'route', paint:{'line-color':'#000','line-width':22,'line-opacity':0}});
   add({id:'km-dot', type:'circle', source:'km', paint:{'circle-radius':10,'circle-color':'#0b0b0b','circle-stroke-color':'#ffffff','circle-stroke-width':1.5}});
@@ -405,7 +452,8 @@ function changed(){
   store.set('bmb-draft', {S, name:$('#rname').value, notes:$('#notes').value, id:curId});
 }
 function onMapClick(e){
-  if (fly) return;
+  if (fly || document.body.classList.contains('auto')) return;
+  if (autoPending){ autoPending = false; const ll0 = [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)]; commit(() => { S.wps = [ll0]; S.modes = []; }); openAuto(); return; }
   $('#results').hidden = true;
   const ll = [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)];
   const b = [[e.point.x-11, e.point.y-11], [e.point.x+11, e.point.y+11]];
@@ -443,7 +491,7 @@ function renderMarkers(){
       S.wps[i] = q; if (loop && i === 0) S.wps[n-1] = q.slice();
       sel = -1; changed(); setTimeout(() => moved = false, 50);
     });
-    el.addEventListener('click', ev => { ev.stopPropagation(); if (moved) return; sel = sel === i ? -1 : i; renderMarkers(); updateButtons(); });
+    el.addEventListener('click', ev => { ev.stopPropagation(); if (moved) return; if (n === 1 && i === 0){ openAuto(); return; } sel = sel === i ? -1 : i; renderMarkers(); updateButtons(); });
     markers.push(mk);
   });
 }
@@ -566,8 +614,8 @@ function stats(){
   $('#tAvg').textContent = s.hasE ? `${s.avgClimb.toFixed(1)}%` : '–';
   $('#tSteep').textContent = s.hasE ? `${s.steep.toFixed(1)}%` : '–';
   const n = S.wps.length;
-  $('#hintTxt').textContent = n === 0 ? 'Tap the map to drop your start.' : 'Now tap where you want to run. Tap the red line to add a point in between.';
-  $('#hint').hidden = n >= 2; $('#acts').hidden = n < 2; $('#howto').hidden = n >= 2;
+  $('#hintTxt').textContent = n === 0 ? 'Tap the map to drop your start.' : 'Tap where to run next, or let us plan it.';
+  $('#hint').hidden = n >= 2; $('#hAuto').hidden = n !== 1; $('#acts').hidden = n < 2; $('#howto').hidden = n >= 2;
   renderSplits(s); drawProf();
 }
 function renderSplits(s){
@@ -870,6 +918,121 @@ $('#bCard').onclick = async () => {
     c.toBlob(b => { download(b, fname('png')); busy('Building card…', false); fitRoute(); }, 'image/png');
   }catch(e){ busy('Building card…', false); toast('Could not build the card'); }
 };
+
+/* ================= AUTO-PLAN ================= */
+let autoPending = false, autoSel = 0, autoSeed = 0, autoCands = [];
+const autoQ = {shape:'loop', diff:'mod'};
+const DIFF = {easy:['Easy','easy'], mod:['Moderate','mod'], hard:['Hard','hard']};
+function dest(p, brg, m){ const d = m/6371008.8, t = rad(brg), f1 = rad(p[1]), l1 = rad(p[0]);
+  const f2 = Math.asin(Math.sin(f1)*Math.cos(d) + Math.cos(f1)*Math.sin(d)*Math.cos(t));
+  const l2 = l1 + Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(f1), Math.cos(d) - Math.sin(f1)*Math.sin(f2));
+  return [l2*180/Math.PI, f2*180/Math.PI]; }
+function shapePts(start, shape, brg, size, tri){
+  if (shape === 'back') return [start, dest(start, brg, size), start];
+  if (shape === 'oneway') return [start, dest(dest(start, brg, size*0.55), brg + 35, size*0.5)];
+  const c = dest(start, brg, size), back = (brg + 180) % 360;
+  const angs = tri ? [120, 240] : [90, 180, 270];
+  return [start, ...angs.map(a => dest(c, back + a, size)), start];
+}
+async function routeCand(pts){
+  const q = pts.map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join(';');
+  const r = await fetch(mb(`/directions/v5/mapbox/walking/${q}`, 'geometries=geojson&overview=full'));
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json(), rt = j.routes?.[0]; if (!rt) throw new Error('none');
+  const wps = j.waypoints.map(w => [+w.location[0].toFixed(6), +w.location[1].toFixed(6)]);
+  if (pts.length > 2 && pts[0] === pts[pts.length-1]) wps[wps.length-1] = wps[0].slice();
+  return {coords:rt.geometry.coordinates, dist:rt.distance, wps};
+}
+async function candClimb(coords){
+  const sm = resample(coords, 50); if (sm.length < 2) return 0;
+  let e = null;
+  try{ e = await openMeteo(sm.map(s => s.p)); }catch(err){
+    if (map && map.getTerrain()){ const raw = sm.map(s => map.queryTerrainElevation(s.p, {exaggerated:false})); if (raw.filter(x => x == null).length <= raw.length*0.1) e = fillNull(raw); }
+  }
+  if (!e) return null;
+  const es = smooth(e, 3); let up = 0; for (let i = 1; i < es.length; i++) if (es[i] > es[i-1]) up += es[i] - es[i-1];
+  return up;
+}
+function openAuto(){
+  if (!S.wps.length){ autoPending = true; setSheet(0); toast('Tap the map where the run starts'); return; }
+  document.body.classList.add('auto'); $('#auto').hidden = false; $('#aForm').hidden = false; $('#aRes').hidden = true;
+  $('#aSub').textContent = S.wps.length > 1 ? 'From your start point. This replaces the current route (Undo brings it back).' : 'From your start point. You\'ll get 3 routes to choose from.';
+  map && map.easeTo({center:S.wps[0], zoom:13.5, pitch:0, bearing:0, padding:{bottom:Math.round(innerHeight*0.45)}, duration:800});
+}
+function closeAuto(){
+  document.body.classList.remove('auto'); $('#auto').hidden = true; autoCands = []; setData('auto', EMPTY);
+  if (map) map.setPadding({top:0, bottom:0, left:0, right:0});
+  setSheet(shState);
+}
+document.querySelectorAll('#auto .seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.onclick = () => {
+  seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); autoQ[seg.dataset.k] = b.dataset.v;
+}));
+const kmOut = () => { $('#aKmOut').textContent = `${+$('#aKm').value} km`; };
+$('#aKm').addEventListener('input', kmOut);
+document.querySelectorAll('.kmchips button').forEach(b => b.onclick = () => { $('#aKm').value = b.dataset.km; kmOut(); });
+$('#aClose').onclick = closeAuto;
+$('#bAuto').onclick = openAuto; $('#hAuto').onclick = openAuto;
+function setAutoSel(i){
+  autoSel = i;
+  if (map && map.getLayer('auto-line')){
+    map.setPaintProperty('auto-line', 'line-color', ['case',['==',['get','i'],i],'#ff2b36','#8a8a8a']);
+    map.setPaintProperty('auto-line', 'line-width', ['case',['==',['get','i'],i],5,3]);
+    map.setPaintProperty('auto-line', 'line-opacity', ['case',['==',['get','i'],i],1,0.7]);
+    map.setLayoutProperty('auto-line', 'line-sort-key', ['case',['==',['get','i'],i],1,0]);
+  }
+  document.querySelectorAll('.optc').forEach((c, k) => c.classList.toggle('on', k === i));
+}
+$('#aGo').onclick = async () => {
+  const start = S.wps[0], D = +$('#aKm').value * 1000, shape = autoQ.shape, diff = autoQ.diff;
+  if (!start) return;
+  $('#aGo').disabled = true; $('#aGo').textContent = 'Planning…'; busy('Planning routes…', true);
+  const N = 6, off = autoSeed * 23; let done = 0;
+  const one = async k => {
+    const brg = (off + k * 360 / N) % 360, tri = shape === 'loop' && k % 2 === 1;
+    const f = shape === 'loop' ? (tri ? 5.2 : 5.66) * 1.25 : shape === 'back' ? 2.5 : 1.3;
+    let size = D / f, c = await routeCand(shapePts(start, shape, brg, size, tri));
+    for (let it = 0; it < 2 && Math.abs(c.dist / D - 1) > 0.07; it++){ size /= c.dist / D; c = await routeCand(shapePts(start, shape, brg, size, tri)); }
+    c.up = await candClimb(c.coords);
+    busy('Planning routes…', false); busy(`Planning routes… ${++done}/${N}`, true);
+    return c;
+  };
+  let res = [];
+  try{ res = (await Promise.all([...Array(N)].map((_, k) => one(k).catch(() => null)))).filter(Boolean); }catch(e){}
+  for (const k of [...busyset]) if (k.startsWith('Planning')) busy(k, false);
+  $('#aGo').disabled = false; $('#aGo').textContent = 'Plan 3 routes';
+  if (!res.length){ toast('Could not plan routes here. Try another start point.'); return; }
+  const target = {easy:0, mod:15, hard:35}[diff];
+  res.forEach(c => { c.gpk = c.up == null ? null : c.up / (c.dist/1000); const de = Math.abs(c.dist - D) / D * 60;
+    c.score = c.gpk == null ? de : diff === 'easy' ? c.gpk + de : diff === 'hard' ? Math.max(0, target - c.gpk) + de : Math.abs(c.gpk - target) + de; });
+  res.sort((a, b) => a.score - b.score);
+  const pick = [];
+  for (const c of res){ if (pick.every(p => Math.abs(p.dist - c.dist) / c.dist > 0.02 || Math.abs((p.up||0) - (c.up||0)) > 8)) pick.push(c); if (pick.length === 3) break; }
+  autoCands = pick; autoSeed++;
+  setData('auto', {type:'FeatureCollection', features:pick.map((c, i) => ({type:'Feature', properties:{i}, geometry:{type:'LineString', coordinates:c.coords}}))});
+  const lvl = g => g == null ? null : g < 10 ? 'easy' : g < 20 ? 'mod' : 'hard';
+  const shapeName = {loop:'Loop', back:'Out & back', oneway:'One way'}[shape];
+  $('#aRes').innerHTML = `<p class="sub">${pick.length} ${shapeName.toLowerCase()} options for ${+$('#aKm').value} km, sorted by how well they match. Tap one to preview it.</p>` +
+    pick.map((c, i) => { const l = lvl(c.gpk);
+      return `<div class="optc" data-i="${i}"><h4>Option ${'ABC'[i]}.${l ? `<span class="lvl ${l}">${DIFF[l][0]}</span>` : ''}</h4>
+        <div class="st"><div><b>${km(c.dist)}</b><span>km</span></div><div><b>${c.up == null ? '–' : Math.round(c.up)}</b><span>m climb</span></div><div><b>${c.gpk == null ? '–' : Math.round(c.gpk)}</b><span>m per km</span></div><div><b>${fmtT(c.dist/1000*paceSec())}</b><span>at ${esc($('#pace').value)}</span></div></div>
+        <button class="btn red wide" data-use="${i}">Use this route</button></div>`; }).join('') +
+    `<div class="row"><button class="btn" id="aAgain">Plan different routes</button><button class="btn" id="aBack">Change answers</button></div>`;
+  $('#aForm').hidden = true; $('#aRes').hidden = false;
+  $('#aRes').querySelectorAll('.optc').forEach(el => el.onclick = ev => { if (ev.target.dataset.use) return; setAutoSel(+el.dataset.i); });
+  $('#aRes').querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+    const c = autoCands[+b.dataset.use];
+    commit(() => { S.wps = c.wps.map(p => p.slice()); S.modes = c.wps.slice(1).map(() => 's'); });
+    curId = null;
+    if (!$('#rname').value.trim() || $('#rname').dataset.auto){ $('#rname').value = `${+$('#aKm').value} km ${shapeName.toLowerCase()}`; $('#rname').dataset.auto = '1'; }
+    closeAuto(); setTimeout(() => fitRoute(), 500); toast('Route ready. Drag the points to fine-tune it.');
+  });
+  $('#aAgain').onclick = () => $('#aGo').onclick();
+  $('#aBack').onclick = () => { $('#aRes').hidden = true; $('#aForm').hidden = false; setData('auto', EMPTY); };
+  setAutoSel(0);
+  if (map){ const all = pick.flatMap(c => c.coords); const bb = all.reduce((x, p) => x.extend(p), new mapboxgl.LngLatBounds(all[0], all[0]));
+    map.fitBounds(bb, {padding:{top:Math.round(innerHeight*0.18), bottom:Math.round(innerHeight*0.62), left:30, right:30}, duration:900}); }
+};
+$('#rname').addEventListener('input', () => { delete $('#rname').dataset.auto; });
 
 /* ================= 3D FLY-THROUGH ================= */
 let fly = null;
