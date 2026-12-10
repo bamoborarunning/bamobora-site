@@ -977,7 +977,9 @@ const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.p
 async function overpass(q){
   let last;
   for (const u of OVERPASS){
-    try{ const r = await fetch(u, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data=' + encodeURIComponent(q)}); if (r.ok) return await r.json(); last = new Error(r.status); }
+    try{ const ac = new AbortController(), to = setTimeout(() => ac.abort(), 9000);
+      const r = await fetch(u, {method:'POST', signal:ac.signal, headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data=' + encodeURIComponent(q)}); clearTimeout(to);
+      if (r.ok){ const j = await r.json(); if (j && Array.isArray(j.elements) && !j.remark) return j; } last = new Error(r.status); }
     catch(e){ last = e; }
   }
   throw last;
@@ -994,7 +996,9 @@ async function unsafeWays(coords){
     way["highway"]["access"~"^(no|private)$"]["foot"!~"^(yes|designated|permissive)$"](${bb});
     way["highway"~"^(primary|secondary|tertiary|primary_link|secondary_link)$"]["sidewalk"~"^(no|none)$"](${bb});
   );out tags geom;`;
-  const els = (await overpass(q)).elements || [];
+  let els;
+  try{ els = (await overpass(q)).elements || []; }
+  catch(err){ const list = await unsafeFromMapbox(s, w, n, e); unsafeCache.set(bb, list); return list; }
   const ok = t => /^(yes|designated|permissive)$/.test(t.foot || '') || /^(both|left|right|yes)$/.test(t.sidewalk || t['sidewalk:both'] || '');
   const list = els.filter(x => x.type === 'way' && x.geometry && !(/^trunk/.test(x.tags.highway) && ok(x.tags))).map(x => {
     const g = x.geometry.map(p => [p.lon, p.lat]);
@@ -1017,6 +1021,32 @@ function unsafeParts(coords, list){
     else cur = null;
   }
   return {len, parts:parts.filter(p => p.length > 1), names:[...names]};
+}
+// Backup source: Mapbox Streets vector tiles (same token). Flags motorways and expressways (trunk) and their ramps.
+let VT = null;
+async function vtLib(){
+  if (!VT){ const [a, b] = await Promise.all([import('https://cdn.jsdelivr.net/npm/@mapbox/vector-tile@2/+esm'), import('https://cdn.jsdelivr.net/npm/pbf@4/+esm')]); VT = {VectorTile:a.VectorTile, Pbf:b.default}; }
+  return VT;
+}
+async function unsafeFromMapbox(s, w, n, e){
+  const {VectorTile, Pbf} = await vtLib(), z = 12, N = 2 ** z;
+  const tx = lng => Math.floor((lng + 180) / 360 * N), ty = lat => { const r0 = rad(lat); return Math.floor((1 - Math.log(Math.tan(r0) + 1 / Math.cos(r0)) / Math.PI) / 2 * N); };
+  const jobs = [];
+  for (let x = tx(w); x <= tx(e); x++) for (let y = ty(n); y <= ty(s); y++) jobs.push([x, y]);
+  const out = [];
+  await Promise.all(jobs.map(async ([x, y]) => {
+    const r0 = await fetch(`https://api.mapbox.com/v4/mapbox.mapbox-streets-v8/${z}/${x}/${y}.vector.pbf?access_token=${TOKEN}`);
+    if (!r0.ok) throw new Error(r0.status);
+    const L = new VectorTile(new Pbf(await r0.arrayBuffer())).layers.road; if (!L) return;
+    for (let i = 0; i < L.length; i++){
+      const f = L.feature(i), c = f.properties.class;
+      if (!/^(motorway|motorway_link|trunk|trunk_link)$/.test(c)) continue;
+      const gj = f.toGeoJSON(x, y, z).geometry, lines = gj.type === 'LineString' ? [gj.coordinates] : gj.type === 'MultiLineString' ? gj.coordinates : [];
+      for (const g of lines) if (g.length > 1) out.push({g, t:{highway:c, name:f.properties.name, ref:f.properties.ref},
+        bx:[Math.min(...g.map(p => p[0])), Math.min(...g.map(p => p[1])), Math.max(...g.map(p => p[0])), Math.max(...g.map(p => p[1]))]});
+    }
+  }));
+  return out;
 }
 let safeT = 0, safeVer = 0;
 function scheduleSafety(){
