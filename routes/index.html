@@ -1188,7 +1188,8 @@ $('#aGo').onclick = async () => {
   const warn = diff === 'hard' && best && best !== 'hard' ? `<p class="note" style="color:#ffb35c">The hilliest we found from here is ${DIFF[best][0].toLowerCase()} (${Math.round(pick[0].gpk)} m per km). For big climbs, start closer to Bom Jesus, Sameiro or Picoto.</p>`
     : diff === 'easy' && best && best !== 'easy' ? `<p class="note" style="color:#ffb35c">The flattest we found from here is ${DIFF[best][0].toLowerCase()} (${Math.round(pick[0].gpk)} m per km). For flatter running, try starting by the river (Ecovia do Rio Este).</p>` : '';
   const safeNote = !safeOk ? `<p class="note" style="color:#ffb35c">The road check is unavailable right now, so these routes were not checked for car-only roads.</p>`
-    : allBad ? `<p class="note" style="color:#ffb35c">Every route we found from here touches a road not made for running. Try another start point or distance, or pick one and steer around the orange parts.</p>` : '';
+    : allBad ? `<p class="note" style="color:#ffb35c">Every route we found from here touches a road not made for running. Try another start point or distance, or pick one and steer around the orange parts.</p>`
+    : pick.length < 3 ? `<p class="note">Only ${pick.length} route${pick.length === 1 ? '' : 's'} from here avoid${pick.length === 1 ? 's' : ''} car-only roads. Tap “Plan different routes” to look for more.</p>` : '';
   $('#aRes').innerHTML = `<p class="sub">${pick.length} ${shapeName.toLowerCase()} options for ${+$('#aKm').value} km, sorted by how well they match. Tap one to preview it.</p>${warn}${safeNote}` +
     pick.map((c, i) => { const l = lvl(c.gpk);
       return `<div class="optc" data-i="${i}"><h4>Option ${'ABC'[i]}.${l ? `<span class="lvl ${l}">${DIFF[l][0]}</span>` : ''}</h4>
