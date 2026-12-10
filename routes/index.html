@@ -182,6 +182,16 @@ body.flying #ctrls,body.flying .search,body.flying #toolbar{opacity:0;pointer-ev
 #hint .btn{margin-left:auto;height:40px;padding:0 14px;border-radius:0;font-size:13px;flex:none}
 body.auto #sheet{transform:translate(-50%,100%)!important}
 body.auto #ctrls,body.auto .search,body.auto #toolbar{opacity:0;pointer-events:none}
+body.rec header,body.rec #sheet,body.rec #ctrls,body.rec #flyhud,body.rec #status{display:none!important}
+body.rec #map{background:#0b0b0b}
+#recbar{position:fixed;z-index:9;top:calc(12px + var(--st));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#0b0b0bf0;border:1px solid var(--line);padding:8px 8px 8px 16px;font:600 14px var(--text);box-shadow:0 8px 30px #000a;white-space:nowrap}
+#recbar i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#recbar .btn{height:40px;border-radius:0;padding:0 14px;font-size:13px}
+#vid{position:fixed;z-index:10;inset:0;background:#000d;display:grid;place-items:center;padding:16px}
+#vid .box{width:min(100%,420px);max-height:100%;overflow:auto;background:var(--panel);border-top:2px solid var(--red);padding:18px}
+#vid video{display:block;width:100%;max-height:52dvh;background:#000;object-fit:contain}
+#vid .row .btn{flex:1;border-radius:0}
 </style>
 </head>
 <body>
@@ -216,6 +226,16 @@ body.auto #ctrls,body.auto .search,body.auto #toolbar{opacity:0;pointer-events:n
   </div>
   <div id="aRes" hidden></div>
 </section>
+<div id="recbar" hidden><i></i><span id="recTxt">Recording story… keep this screen open</span><button class="btn" id="recCancel">Cancel</button></div>
+<div id="vid" hidden role="dialog" aria-label="Story video">
+  <div class="box">
+    <h3 style="margin-top:0">Story video.</h3>
+    <video id="vidEl" playsinline muted loop controls></video>
+    <p class="note" id="vidNote"></p>
+    <div class="row"><button class="btn red" id="vidShare">Share to Instagram</button><button class="btn" id="vidDl">Download</button></div>
+    <div class="row"><button class="btn" id="vidClose" style="flex:1;border-radius:0">Close</button></div>
+  </div>
+</div>
 <div id="flyhud" hidden>
   <div><b id="fDist">0.00</b><span class="tag">Km</span></div>
   <div><b id="fAlt">–</b><span class="tag">M altitude</span></div>
@@ -253,7 +273,7 @@ body.auto #ctrls,body.auto .search,body.auto #toolbar{opacity:0;pointer-events:n
   <div id="acts" hidden>
     <button class="btn red" id="aFly"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>Fly 3D</button>
     <button class="btn" id="aSave">Save route</button>
-    <button class="btn" id="aMore" aria-label="More details">Details</button>
+    <button class="btn" id="aVid"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12"/><path d="M16 10l5-3v10l-5-3"/></svg>Story video</button>
   </div>
   <nav id="tabs">
     <button data-t="run" class="on">Run</button><button data-t="splits">Splits</button><button data-t="info">Info</button><button data-t="routes">Routes</button>
@@ -319,6 +339,7 @@ body.auto #ctrls,body.auto .search,body.auto #toolbar{opacity:0;pointer-events:n
       <div class="row">
         <button class="btn" id="bLink">Copy share link</button>
         <button class="btn" id="bCard">Story card (PNG)</button>
+        <button class="btn red" id="bVid">Story video (MP4)</button>
       </div>
       <div class="row">
         <button class="btn" id="bGpx">Export GPX</button>
@@ -1075,7 +1096,7 @@ $('#aGo').onclick = async () => {
 $('#rname').addEventListener('input', () => { delete $('#rname').dataset.auto; });
 
 /* ================= 3D FLY-THROUGH ================= */
-let fly = null;
+let fly = null, flyHooks = null;
 function bearingOf(a, b){ const y = Math.sin(rad(b[0]-a[0])) * Math.cos(rad(b[1])), x = Math.cos(rad(a[1]))*Math.sin(rad(b[1])) - Math.sin(rad(a[1]))*Math.cos(rad(b[1]))*Math.cos(rad(b[0]-a[0])); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
 function pointAt(d){
   const sm = route.samples; let i = Math.max(0, Math.min(sm.length-2, Math.floor(d / 20)));
@@ -1089,7 +1110,7 @@ function startFly(){
   const sm = route.samples;
   if (!map || sm.length < 2) return toast('Draw a route first');
   stopFly();
-  const D = sm[sm.length-1].d, dur = Math.min(75000, Math.max(14000, D / 1000 * 5500));
+  const D = sm[sm.length-1].d, dur = flyHooks?.dur || Math.min(75000, Math.max(14000, D / 1000 * 5500));
   const st = {raf:0}; fly = st;
   document.body.classList.add('flying'); $('#flyhud').hidden = false; $('#fReplay').hidden = true; $('#fStop').textContent = 'Stop';
   map.setTerrain({source:'dem', exaggeration:1.6});
@@ -1110,7 +1131,7 @@ function startFly(){
       const done = sm.slice(0, c.i + 1).map(s => s.p); done.push(c.p);
       setData('fly', {type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:done}});
       setData('cursor', {type:'Feature', properties:{}, geometry:{type:'Point', coordinates:c.p}});
-      hud(d, c.e);
+      hud(d, c.e); if (flyHooks?.frame) flyHooks.frame(d, c);
       if (k < 1) st.raf = requestAnimationFrame(step); else finishFly(st, b);
     };
     st.raf = requestAnimationFrame(step);
@@ -1125,6 +1146,7 @@ function finishFly(st, b){
   $('#fAlt').nextElementSibling.textContent = s.hasE ? 'M max altitude' : 'M altitude';
   map.fitBounds(bb, {padding:{top:120, bottom:140, left:50, right:50}, pitch:55, bearing:b, duration:2600, maxZoom:16});
   $('#fReplay').hidden = false; $('#fStop').textContent = 'Close';
+  if (flyHooks?.done){ const hk = flyHooks; setTimeout(() => hk.done(), 2700); }
 }
 function stopFly(){
   if (!fly) return;
@@ -1137,10 +1159,101 @@ function stopFly(){
 }
 $('#bFly').onclick = startFly; $('#aFly').onclick = startFly;
 $('#aSave').onclick = () => { $('#bSave').onclick(); };
-$('#aMore').onclick = () => setSheet(1);
+
 $('#fReplay').onclick = startFly;
 $('#fStop').onclick = () => { if ($('#fStop').textContent === 'Close'){ stopFly(); fitRoute(); } else stopFly(); };
 if (map) map.on('dragstart', e => { if (fly && e.originalEvent && $('#fReplay').hidden) stopFly(); });
+
+/* ================= STORY VIDEO (Instagram 9:16) ================= */
+function pickMime(){
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+  for (const m of ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']) if (MediaRecorder.isTypeSupported(m)) return m;
+  return null;
+}
+function drawFrame(x, W, H, logo, st, s, nm, D){
+  const tr = v => { try{ x.letterSpacing = v; }catch(e){} };
+  x.fillStyle = '#0b0b0b'; x.fillRect(0, 0, W, H);
+  const mc = map.getCanvas(), sc = Math.max(W / mc.width, H / mc.height), dw = mc.width * sc, dh = mc.height * sc;
+  x.drawImage(mc, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  let g = x.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, 'rgba(11,11,11,.9)'); g.addColorStop(1, 'rgba(11,11,11,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 380);
+  const lw = 460, lh = lw * (logo.naturalHeight || 77) / (logo.naturalWidth || 562);
+  x.drawImage(logo, (W - lw) / 2, 96, lw, lh);
+  x.textAlign = 'center'; x.fillStyle = '#ff2b36'; x.font = '600 28px Inter'; tr('6px'); x.fillText('ROUTES · BRAGA', W / 2, 96 + lh + 58); tr('0px');
+  const endish = st.phase === 'end';
+  g = x.createLinearGradient(0, H - (endish ? 900 : 640), 0, H); g.addColorStop(0, 'rgba(11,11,11,0)'); g.addColorStop(.45, 'rgba(11,11,11,.85)'); g.addColorStop(1, 'rgba(11,11,11,.97)');
+  x.fillStyle = g; x.fillRect(0, H - (endish ? 900 : 640), W, endish ? 900 : 640);
+  x.textAlign = 'left';
+  const title = (nm.length > 20 ? nm.slice(0, 19) + '…' : nm).toUpperCase() + '.';
+  if (st.phase === 'intro'){
+    x.fillStyle = '#fff'; x.font = '800 104px "Inter Tight"'; tr('-3px'); x.fillText(title, 64, H - 330); tr('0px');
+    x.fillStyle = '#bdbdbd'; x.font = '600 40px Inter';
+    x.fillText(`${km(s.dist)} km${s.hasE ? ` · ${Math.round(s.up)} m climb` : ''} · ${fmtT(s.time)}`, 64, H - 250);
+  } else if (st.phase === 'fly'){
+    x.fillStyle = '#bdbdbd'; x.font = '600 34px Inter'; x.fillText(title, 64, H - 400);
+    x.fillStyle = '#fff'; x.font = '800 230px "Inter Tight"'; tr('-8px'); x.fillText(km(st.d), 56, H - 190); tr('0px');
+    x.fillStyle = '#9b9b9b'; x.font = '600 30px Inter'; tr('3px'); x.fillText('KM', 64, H - 140);
+    if (st.e != null){ x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '800 96px "Inter Tight"'; tr('-3px'); x.fillText(Math.round(st.e) + ' M', W - 64, H - 190); tr('3px');
+      x.fillStyle = '#9b9b9b'; x.font = '600 30px Inter'; x.fillText('ALTITUDE', W - 64, H - 140); x.textAlign = 'left'; }
+    tr('0px');
+  } else {
+    x.fillStyle = '#d2141e'; x.fillRect(64, H - 720, 120, 10);
+    x.fillStyle = '#fff'; x.font = '800 100px "Inter Tight"'; tr('-3px'); x.fillText(title, 64, H - 600);
+    const cols = [[km(s.dist), 'KM'], [s.hasE ? String(Math.round(s.up)) : '–', 'M CLIMB'], [fmtT(s.time), `AT ${$('#pace').value}/KM`]];
+    cols.forEach((c, i) => { const cx = 64 + i * 330; x.fillStyle = i === 0 ? '#ff2b36' : '#fff'; x.font = '800 112px "Inter Tight"'; tr('-4px'); x.fillText(c[0], cx, H - 420);
+      x.fillStyle = '#9b9b9b'; x.font = '600 26px Inter'; tr('3px'); x.fillText(c[1], cx, H - 370); });
+    tr('3px'); x.fillStyle = '#fff'; x.font = '600 34px Inter'; x.fillText('BAMOBORA.COM/ROUTES', 64, H - 230); tr('0px');
+  }
+  const p = st.phase === 'end' ? 1 : st.phase === 'fly' ? Math.min(1, st.d / D) : 0;
+  x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(64, H - 96, W - 128, 8);
+  x.fillStyle = '#d2141e'; x.fillRect(64, H - 96, (W - 128) * p, 8);
+}
+let recState = null;
+async function recordStory(){
+  if (!map || route.samples.length < 2) return toast('Draw a route first');
+  const mime = pickMime(); if (!mime) return toast('This browser cannot record video. Try Safari on iPhone or Chrome.');
+  if (recState) return;
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  let logo;
+  try{ logo = await svgLogo(); await document.fonts.load('800 120px "Inter Tight"'); await document.fonts.load('600 30px Inter'); }catch(e){ return toast('Could not prepare the video'); }
+  setSheet(0);
+  const mapEl = $('#map'), fw = Math.min(innerWidth, innerHeight * 9 / 16), fh = fw * 16 / 9;
+  Object.assign(mapEl.style, {inset:'auto', width:fw + 'px', height:fh + 'px', left:(innerWidth - fw) / 2 + 'px', top:(innerHeight - fh) / 2 + 'px'});
+  document.body.classList.add('rec'); map.resize();
+  const s = lastStats || computeStats(), nm = $('#rname').value.trim() || `${km(s.dist)} km route`, D = route.samples[route.samples.length - 1].d;
+  const st = recState = {phase:'intro', d:0, e:null, cancel:false, raf:0};
+  const chunks = [], stream = cv.captureStream(30);
+  const mr = new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:8000000});
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const finished = new Promise(res => mr.onstop = res);
+  st.mr = mr; $('#recbar').hidden = false; $('#recTxt').textContent = 'Recording story… keep this screen open';
+  const loop = () => { if (recState !== st) return; drawFrame(x, W, H, logo, st, s, nm, D); st.raf = requestAnimationFrame(loop); };
+  loop(); mr.start(250);
+  flyHooks = {dur:Math.min(28000, Math.max(12000, D / 1000 * 2500)), frame:(d, c) => { st.phase = 'fly'; st.d = d; st.e = c.e; },
+    done:() => { st.phase = 'end'; $('#recTxt').textContent = 'Finishing…'; setTimeout(() => { if (mr.state !== 'inactive') mr.stop(); }, 3000); }};
+  startFly();
+  await finished;
+  cancelAnimationFrame(st.raf); recState = null; flyHooks = null; stream.getTracks().forEach(t => t.stop());
+  $('#recbar').hidden = true; document.body.classList.remove('rec'); mapEl.removeAttribute('style'); map.resize(); stopFly();
+  if (st.cancel) return toast('Recording cancelled');
+  if (!chunks.length) return toast('Recording failed, try again');
+  const type = mime.split(';')[0], ext = type.includes('mp4') ? 'mp4' : 'webm';
+  showVideo(new File(chunks, fname(ext), {type}), ext);
+}
+let vidFile = null;
+function showVideo(file, ext){
+  vidFile = file; const v = $('#vidEl'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(file); v.play().catch(() => {});
+  const canShare = !!(navigator.canShare && navigator.canShare({files:[file]}));
+  $('#vidShare').hidden = !canShare;
+  $('#vidNote').textContent = ext === 'mp4'
+    ? (canShare ? 'Tap Share, choose Instagram, then Story. Or download it and post from your gallery.' : 'Download it, send it to your phone and post it as a Story.')
+    : 'This browser saved a WebM video, which Instagram does not accept. For an MP4, record it on iPhone (Safari) or in a recent Chrome.';
+  $('#vid').hidden = false;
+}
+$('#vidShare').onclick = async () => { try{ await navigator.share({files:[vidFile], title:'BAMOBORA route'}); }catch(e){ if (e.name !== 'AbortError') toast('Sharing did not work. Use Download instead.'); } };
+$('#vidDl').onclick = () => vidFile && download(vidFile, vidFile.name);
+$('#vidClose').onclick = () => { $('#vid').hidden = true; const v = $('#vidEl'); v.pause(); };
+$('#recCancel').onclick = () => { if (recState){ recState.cancel = true; if (recState.mr.state !== 'inactive') recState.mr.stop(); } };
+$('#aVid').onclick = recordStory; $('#bVid').onclick = recordStory;
 
 /* ================= BOOT ================= */
 const hdrEl = document.querySelector('header');
