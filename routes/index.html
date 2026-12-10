@@ -192,6 +192,12 @@ body.rec #map{background:#0b0b0b}
 #vid .box{width:min(100%,420px);max-height:100%;overflow:auto;background:var(--panel);border-top:2px solid var(--red);padding:18px}
 #vid video{display:block;width:100%;max-height:52dvh;background:#000;object-fit:contain}
 #vid .row .btn{flex:1;border-radius:0}
+#warn{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--hh) + 10px);width:min(calc(100% - 24px),560px);display:flex;gap:10px;align-items:flex-start;background:#2a1508f2;border:1px solid #ff9f40;color:#ffd2a6;padding:10px 12px;font-size:14px;line-height:1.35;box-shadow:0 8px 24px #000a}
+#warn b{color:#fff}
+#warn button{margin-left:auto;flex:none;background:none;border:0;color:#ffd2a6;font-size:18px;width:32px;height:32px}
+body.auto #warn,body.flying #warn,body.rec #warn{display:none}
+.optc .safe{font-size:13px;color:#7fd38a}
+.optc .unsafe{font-size:13px;color:#ffb35c}
 </style>
 </head>
 <body>
@@ -211,6 +217,7 @@ body.rec #map{background:#0b0b0b}
 <div id="map" aria-label="Route map"></div>
 <div id="status" hidden></div>
 <div id="toast" role="status"></div>
+<div id="warn" hidden role="alert"><span id="warnTxt"></span><button id="warnX" aria-label="Dismiss">✕</button></div>
 <section id="auto" hidden aria-label="Auto-plan">
   <div class="ahead"><h3>Auto-plan.</h3><button class="x" id="aClose" aria-label="Close">✕</button></div>
   <div id="aForm">
@@ -437,7 +444,7 @@ function setupLayers(){
   if (!map.getSource('dem')) map.addSource('dem', {type:'raster-dem', url:'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize:512, maxzoom:14});
   map.setTerrain({source:'dem', exaggeration:1.3});
   try{ map.setFog({color:'#0b0b0b','high-color':'#1d1d1d','horizon-blend':0.08,'space-color':'#0b0b0b','star-intensity':0}); }catch(e){}
-  for (const id of ['route','grad','km','cursor','pois','lit','parks','fly','auto']) if (!map.getSource(id)) map.addSource(id, {type:'geojson', data:EMPTY});
+  for (const id of ['route','grad','km','cursor','pois','lit','parks','fly','auto','unsafe']) if (!map.getSource(id)) map.addSource(id, {type:'geojson', data:EMPTY});
   const add = l => { if (!map.getLayer(l.id)) map.addLayer(l); };
   const round = {'line-cap':'round','line-join':'round'};
   add({id:'parks', type:'fill', source:'parks', paint:{'fill-color':'#3f7a45','fill-opacity':0.35}});
@@ -448,6 +455,7 @@ function setupLayers(){
     'line-color':['step',['abs',['get','g']],'#5a5a5a',3,'#bdbdbd',6,'#ff7a7f',10,'#ff1f2d']}});
   add({id:'auto-line', type:'line', source:'auto', layout:{'line-cap':'round','line-join':'round','line-sort-key':['case',['==',['get','i'],autoSel],1,0]}, paint:{'line-color':['case',['==',['get','i'],autoSel],'#ff2b36','#8a8a8a'],'line-width':['case',['==',['get','i'],autoSel],5,3],'line-opacity':['case',['==',['get','i'],autoSel],1,0.7]}});
   add({id:'fly-line', type:'line', source:'fly', layout:round, paint:{'line-color':'#ff2b36','line-width':6}});
+  add({id:'unsafe-line', type:'line', source:'unsafe', layout:{'line-cap':'round','line-join':'round'}, paint:{'line-color':'#ff9f40','line-width':9,'line-opacity':0.9,'line-dasharray':[1,1]}});
   add({id:'route-hit', type:'line', source:'route', paint:{'line-color':'#000','line-width':22,'line-opacity':0}});
   add({id:'km-dot', type:'circle', source:'km', paint:{'circle-radius':10,'circle-color':'#0b0b0b','circle-stroke-color':'#ffffff','circle-stroke-width':1.5}});
   add({id:'km-txt', type:'symbol', source:'km', layout:{'text-field':['get','k'],'text-size':10,'text-font':['DIN Pro Bold','Arial Unicode MS Bold'],'text-allow-overlap':true,'icon-allow-overlap':true}, paint:{'text-color':'#ffffff'}});
@@ -540,7 +548,7 @@ async function getSeg(a, b, m){
   if (segCache.has(key)) return segCache.get(key);
   try{
     // One request per segment keeps every call far below the Directions 25-waypoint limit and lets edits re-route only what changed.
-    const r = await fetch(mb(`/directions/v5/mapbox/walking/${a[0]},${a[1]};${b[0]},${b[1]}`, 'geometries=geojson&overview=full'));
+    const r = await fetch(mb(`/directions/v5/mapbox/walking/${a[0]},${a[1]};${b[0]},${b[1]}`, 'geometries=geojson&overview=full&walkway_bias=1'));
     if (!r.ok) throw new Error(r.status);
     const g = (await r.json()).routes?.[0]?.geometry?.coordinates;
     if (!g || g.length < 2) throw new Error('no route');
@@ -549,7 +557,7 @@ async function getSeg(a, b, m){
 }
 async function buildRoute(){
   const v = ++ver, w = S.wps;
-  if (w.length < 2){ route = {coords:w.slice(), segs:[], samples:[], elev:null}; draw(); drawGrad(); stats(); return; }
+  if (w.length < 2){ route = {coords:w.slice(), segs:[], samples:[], elev:null}; draw(); drawGrad(); stats(); scheduleSafety(); return; }
   busy('Routing…', true);
   const segs = await Promise.all(w.slice(0, -1).map((p, i) => getSeg(p, w[i+1], S.modes[i] || 's')));
   busy('Routing…', false);
@@ -557,7 +565,7 @@ async function buildRoute(){
   const coords = [];
   segs.forEach(s => s.forEach((p, j) => { if (j === 0 && coords.length && hav(coords[coords.length-1], p) < 0.5) return; coords.push(p); }));
   route = {coords, segs, samples:resample(coords, 20), elev:null};
-  draw(); drawGrad(); stats();
+  draw(); drawGrad(); stats(); scheduleSafety();
   elevate(v);
 }
 function draw(){
@@ -961,6 +969,73 @@ $('#bCard').onclick = async () => {
   }catch(e){ busy('Building card…', false); toast('Could not build the card'); }
 };
 
+/* ================= RUNNABILITY CHECK (OpenStreetMap) =================
+   Flags stretches on roads that are not made for runners: motorways, expressways (trunk) without pavements,
+   roads tagged foot=no / access=no, and main roads explicitly tagged with no sidewalk. */
+const unsafeCache = new Map();
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+async function overpass(q){
+  let last;
+  for (const u of OVERPASS){
+    try{ const r = await fetch(u, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data=' + encodeURIComponent(q)}); if (r.ok) return await r.json(); last = new Error(r.status); }
+    catch(e){ last = e; }
+  }
+  throw last;
+}
+async function unsafeWays(coords){
+  const lats = coords.map(p => p[1]), lngs = coords.map(p => p[0]);
+  const s = Math.floor((Math.min(...lats) - 0.003) * 100) / 100, w = Math.floor((Math.min(...lngs) - 0.004) * 100) / 100;
+  const n = Math.ceil((Math.max(...lats) + 0.003) * 100) / 100, e = Math.ceil((Math.max(...lngs) + 0.004) * 100) / 100;
+  const bb = `${s},${w},${n},${e}`;
+  for (const [k, v] of unsafeCache){ const [S2, W2, N2, E2] = k.split(',').map(Number); if (S2 <= s && W2 <= w && N2 >= n && E2 >= e) return v; }
+  const q = `[out:json][timeout:25];(
+    way["highway"~"^(motorway|motorway_link|trunk|trunk_link)$"](${bb});
+    way["highway"]["foot"~"^(no|private|use_sidepath)$"](${bb});
+    way["highway"]["access"~"^(no|private)$"]["foot"!~"^(yes|designated|permissive)$"](${bb});
+    way["highway"~"^(primary|secondary|tertiary|primary_link|secondary_link)$"]["sidewalk"~"^(no|none)$"](${bb});
+  );out tags geom;`;
+  const els = (await overpass(q)).elements || [];
+  const ok = t => /^(yes|designated|permissive)$/.test(t.foot || '') || /^(both|left|right|yes)$/.test(t.sidewalk || t['sidewalk:both'] || '');
+  const list = els.filter(x => x.type === 'way' && x.geometry && !(/^trunk/.test(x.tags.highway) && ok(x.tags))).map(x => {
+    const g = x.geometry.map(p => [p.lon, p.lat]);
+    return {g, t:x.tags, bx:[Math.min(...g.map(p => p[0])), Math.min(...g.map(p => p[1])), Math.max(...g.map(p => p[0])), Math.max(...g.map(p => p[1]))]};
+  });
+  unsafeCache.set(bb, list);
+  return list;
+}
+function unsafeParts(coords, list){
+  const sm = resample(coords, 20); if (!sm.length || !list.length) return {len:0, parts:[], names:[]};
+  const k = Math.cos(rad(sm[0].p[1])), pad = 0.0002, names = new Set(), parts = []; let cur = null, len = 0;
+  for (const s of sm){
+    let hit = null;
+    for (const w of list){
+      if (s.p[0] < w.bx[0] - pad || s.p[0] > w.bx[2] + pad || s.p[1] < w.bx[1] - pad || s.p[1] > w.bx[3] + pad) continue;
+      for (let i = 1; i < w.g.length; i++) if (segDist(s.p, w.g[i-1], w.g[i], k) < 6){ hit = w; break; }
+      if (hit) break;
+    }
+    if (hit){ len += 20; if (hit.t.name || hit.t.ref) names.add(hit.t.name || hit.t.ref); (cur || (cur = [], parts.push(cur))).push(s.p); }
+    else cur = null;
+  }
+  return {len, parts:parts.filter(p => p.length > 1), names:[...names]};
+}
+let safeT = 0, safeVer = 0;
+function scheduleSafety(){
+  clearTimeout(safeT); const v = ++safeVer;
+  if (route.coords.length < 2){ setData('unsafe', EMPTY); $('#warn').hidden = true; return; }
+  safeT = setTimeout(async () => {
+    try{
+      const list = await unsafeWays(route.coords); if (v !== safeVer) return;
+      const u = unsafeParts(route.coords, list);
+      setData('unsafe', {type:'FeatureCollection', features:u.parts.map(c => ({type:'Feature', properties:{}, geometry:{type:'LineString', coordinates:c}}))});
+      if (u.len >= 40){
+        $('#warnTxt').innerHTML = `<b>About ${Math.round(u.len / 10) * 10} m on roads not made for running</b>${u.names.length ? ` (${u.names.slice(0, 2).map(esc).join(', ')})` : ''}. They're marked in orange: drag a point or tap the route to add one and steer around them.`;
+        $('#warn').hidden = false;
+      } else $('#warn').hidden = true;
+    }catch(e){ /* check unavailable: stay quiet */ }
+  }, 1200);
+}
+$('#warnX').onclick = () => { $('#warn').hidden = true; };
+
 /* ================= AUTO-PLAN ================= */
 let autoPending = false, autoSel = 0, autoSeed = 0, autoCands = [];
 const autoQ = {shape:'loop', diff:'mod'};
@@ -978,7 +1053,7 @@ function shapePts(start, shape, brg, size, tri){
 }
 async function routeCand(pts){
   const q = pts.map(p => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join(';');
-  const r = await fetch(mb(`/directions/v5/mapbox/walking/${q}`, 'geometries=geojson&overview=full'));
+  const r = await fetch(mb(`/directions/v5/mapbox/walking/${q}`, 'geometries=geojson&overview=full&walkway_bias=1'));
   if (!r.ok) throw new Error(r.status);
   const j = await r.json(), rt = j.routes?.[0]; if (!rt) throw new Error('none');
   const wps = j.waypoints.map(w => [+w.location[0].toFixed(6), +w.location[1].toFixed(6)]);
@@ -1039,7 +1114,7 @@ $('#aGo').onclick = async () => {
   const start = S.wps[0], D = +$('#aKm').value * 1000, shape = autoQ.shape, diff = autoQ.diff;
   if (!start) return;
   $('#aGo').disabled = true; $('#aGo').textContent = 'Planning…'; busy('Planning routes…', true);
-  const N = 6, off = autoSeed * 17; let done = 0;
+  const N = 8, off = autoSeed * 17; let done = 0;
   const bearings = await pickBearings(start, D, shape, diff, N, off);
   const one = async k => {
     const brg = bearings[k % bearings.length], tri = shape === 'loop' && k % 2 === 1;
@@ -1055,9 +1130,19 @@ $('#aGo').onclick = async () => {
   for (const k of [...busyset]) if (k.startsWith('Planning')) busy(k, false);
   $('#aGo').disabled = false; $('#aGo').textContent = 'Plan 3 routes';
   if (!res.length){ toast('Could not plan routes here. Try another start point.'); return; }
+  let safeOk = true;
+  try{
+    busy('Checking roads…', true);
+    const list = await unsafeWays(res.flatMap(c => c.coords));
+    res.forEach(c => { const u = unsafeParts(c.coords, list); c.bad = u.len; c.badNames = u.names; });
+  }catch(e){ safeOk = false; res.forEach(c => { c.bad = null; }); }
+  busy('Checking roads…', false);
+  const clean = res.filter(c => c.bad != null && c.bad < 40);
+  const allBad = safeOk && !clean.length;
+  if (safeOk && clean.length) res = clean;
   const target = {easy:0, mod:15, hard:35}[diff];
   res.forEach(c => { c.gpk = c.up == null ? null : c.up / (c.dist/1000); const de = Math.abs(c.dist - D) / D * 60;
-    c.score = c.gpk == null ? de : diff === 'easy' ? c.gpk + de : diff === 'hard' ? Math.max(0, target - c.gpk) + de : Math.abs(c.gpk - target) + de; });
+    c.score = (c.gpk == null ? de : diff === 'easy' ? c.gpk + de : diff === 'hard' ? Math.max(0, target - c.gpk) + de : Math.abs(c.gpk - target) + de) + (c.bad || 0) / 10; });
   res.sort((a, b) => a.score - b.score);
   const pick = [];
   const pts40 = c => { const sm = resample(c.coords, Math.max(50, c.dist / 40)); return sm.map(s => s.p); };
@@ -1072,10 +1157,13 @@ $('#aGo').onclick = async () => {
   const best = lvl(pick[0].gpk);
   const warn = diff === 'hard' && best && best !== 'hard' ? `<p class="note" style="color:#ffb35c">The hilliest we found from here is ${DIFF[best][0].toLowerCase()} (${Math.round(pick[0].gpk)} m per km). For big climbs, start closer to Bom Jesus, Sameiro or Picoto.</p>`
     : diff === 'easy' && best && best !== 'easy' ? `<p class="note" style="color:#ffb35c">The flattest we found from here is ${DIFF[best][0].toLowerCase()} (${Math.round(pick[0].gpk)} m per km). For flatter running, try starting by the river (Ecovia do Rio Este).</p>` : '';
-  $('#aRes').innerHTML = `<p class="sub">${pick.length} ${shapeName.toLowerCase()} options for ${+$('#aKm').value} km, sorted by how well they match. Tap one to preview it.</p>${warn}` +
+  const safeNote = !safeOk ? `<p class="note" style="color:#ffb35c">The road check is unavailable right now, so these routes were not checked for car-only roads.</p>`
+    : allBad ? `<p class="note" style="color:#ffb35c">Every route we found from here touches a road not made for running. Try another start point or distance, or pick one and steer around the orange parts.</p>` : '';
+  $('#aRes').innerHTML = `<p class="sub">${pick.length} ${shapeName.toLowerCase()} options for ${+$('#aKm').value} km, sorted by how well they match. Tap one to preview it.</p>${warn}${safeNote}` +
     pick.map((c, i) => { const l = lvl(c.gpk);
       return `<div class="optc" data-i="${i}"><h4>Option ${'ABC'[i]}.${l ? `<span class="lvl ${l}">${DIFF[l][0]}</span>` : ''}</h4>
         <div class="st"><div><b>${km(c.dist)}</b><span>km</span></div><div><b>${c.up == null ? '–' : Math.round(c.up)}</b><span>m climb</span></div><div><b>${c.gpk == null ? '–' : Math.round(c.gpk)}</b><span>m per km</span></div><div><b>${fmtT(c.dist/1000*paceSec())}</b><span>at ${esc($('#pace').value)}</span></div></div>
+        ${c.bad == null ? '' : c.bad < 40 ? '<div class="safe">✓ Runnable roads and paths only</div>' : `<div class="unsafe">⚠ About ${Math.round(c.bad / 10) * 10} m on roads not made for running${c.badNames && c.badNames.length ? ` (${esc(c.badNames[0])})` : ''}</div>`}
         <button class="btn red wide" data-use="${i}">Use this route</button></div>`; }).join('') +
     `<div class="row"><button class="btn" id="aAgain">Plan different routes</button><button class="btn" id="aBack">Change answers</button></div>`;
   $('#aForm').hidden = true; $('#aRes').hidden = false;
