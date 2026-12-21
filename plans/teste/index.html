@@ -56,7 +56,7 @@ body:not(.locked) #auth{display:none}
 </style>
 <main id="auth" aria-label="Entrar">
   <div class="ac">
-    <small class="k">BAMOBORA</small>
+    <span class="bmlogo" role="img" aria-label="BAMOBORA"></span>
     <h1 id="ah">Treina com plano.</h1>
     <p id="ap">Corrida e força numa semana só. Escreve o teu email e enviamos-te um código para entrares.</p>
     <div class="wk" aria-hidden="true"><i style="--c:#353535"></i><i style="--c:#d2141e"></i><i style="--c:#353535"></i><i style="--c:#d2141e"></i><i style="--c:#353535"></i><i></i><i style="--c:#d2141e"></i></div>
@@ -81,7 +81,7 @@ body:not(.locked) #auth{display:none}
 .seg button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
 </style>
 <header class="top">
-  <div class="brand"><b>BAMOBORA Plans</b><span class="who"><small id="who"></small><button class="out" id="logout">Sair</button></span></div>
+  <div class="brand"><a class="bmlogo" href="/" aria-label="BAMOBORA"></a><span class="who"><small id="who"></small><button class="out" id="logout">Sair</button></span></div>
   <div class="seg" role="tablist" id="seg">
     <button role="tab" aria-selected="false" data-go="hoje">Hoje</button>
     <button role="tab" aria-selected="true" data-go="semana">Semana</button>
@@ -340,6 +340,9 @@ body,button,input{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter
 .band{font-size:12px;letter-spacing:.06em}.band small{font-family:"Helvetica Neue",Arial,sans-serif;text-transform:none;letter-spacing:0}
 .c.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .ab,.btn{font-size:14px;letter-spacing:.16em}
+.bmlogo{display:block;width:168px;height:23px;background:var(--ink);-webkit-mask:url(/img/bamobora-wordmark-asfalto.svg) left center/contain no-repeat;mask:url(/img/bamobora-wordmark-asfalto.svg) left center/contain no-repeat}
+.ac .bmlogo{margin-bottom:22px}
+.mh{align-items:center;margin:22px 0 0}.mh h1{font:700 15px/1 var(--lab);letter-spacing:.14em}.mh h1 span{margin-left:0;font-size:15px;color:var(--ink);letter-spacing:.14em}
 .foot{font-family:"Helvetica Neue",Arial,sans-serif;text-transform:none;letter-spacing:0;font-weight:400}
 </style>
 <script>
@@ -495,7 +498,7 @@ function rules(w){const L=layout(w),out=[],li=L.findIndex(d=>d.some(s=>s.type===
 /* ---------- Semana ---------- */
 function week(){
  const w=plan.weeks[wi],s=pd(w.start),e=add(s,6),L=layout(w),ses=w.sessions.map(x=>({...x,date:dateOf(w,x)})),dn=ses.filter(isDone).length,R=rules(w);
- $("wt").innerHTML=`Semana ${w.n}<span>${s.getDate()}${s.getMonth()!==e.getMonth()?" "+MES[s.getMonth()]:""}–${e.getDate()} ${MES[e.getMonth()]}</span>`;
+ $("wt").innerHTML=`<span>${s.getDate()}${s.getMonth()!==e.getMonth()?" "+MES[s.getMonth()]:""}–${e.getDate()} ${MES[e.getMonth()]}</span>`;$("wt").setAttribute("aria-label",`Semana ${w.n}, ${s.getDate()} ${MES[s.getMonth()]} a ${e.getDate()} ${MES[e.getMonth()]}`);
  const dl=Math.round((RACE-pd(TODAY))/864e5);
  $("meta").innerHTML=`<b>${dl>0?dl+(dl===1?" dia":" dias"):dl===0?"Hoje":"Feito"}</b> para Cascais · <b>${dn} de ${ses.length}</b> treinos feitos · ${w.phase}${w.deload?" · absorção":""}`;
  $("prog").style.width=(dn/ses.length*100)+"%";
