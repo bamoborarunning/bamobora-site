@@ -235,6 +235,12 @@ button.r:hover{background:var(--soft)}
 .zr b{font-weight:600;display:block}.zr small{color:var(--mute);font-size:13.5px;display:block}
 .zr em{font-style:normal;font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .zr em small{font-size:12px;font-weight:500;text-align:right}
+.hri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.fx{display:flex;flex-direction:column;gap:4px}.fx label{font-size:13px;font-weight:600}.fx label span{font-weight:400;color:var(--mute)}
+.fx input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);font-variant-numeric:tabular-nums;width:100%}.fx small{font-size:12px;color:var(--mute)}
+.zr em .pc{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
+.stp em small{display:block;font-size:12px;font-weight:500;color:var(--mute);text-align:right}
+@media(max-width:480px){.hri{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .zin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
 .zin label{font-size:14px;font-weight:600}
 .zin input{height:44px;width:7em;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);font-variant-numeric:tabular-nums}
@@ -242,11 +248,17 @@ button.r:hover{background:var(--soft)}
 .pred div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.pred b{display:block;font-size:clamp(28px,5vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1}.pred small{color:var(--mute);font-size:13px}
 </style>
 <section id="zonas" aria-label="Zonas">
-  <h2 class="sec">Zonas de corrida <small>calculadas a partir do teu 10 km</small></h2>
-  <div class="zin"><label for="t10">Tempo nos 10 km</label><input id="t10" inputmode="numeric" value="55:00" aria-describedby="t10h"><span class="tip" id="t10h" style="margin:0">mm:ss · muda e o plano todo ajusta-se</span></div>
-  <div id="zl" style="border-top:1px solid var(--line)"></div>
+  <h2 class="sec">Zonas de frequência cardíaca <small id="zm"></small></h2>
+  <div class="hri">
+    <div class="fx"><label for="hrmax">FC máxima</label><input id="hrmax" inputmode="numeric" maxlength="3" placeholder="ex.: 192"><small>bpm</small></div>
+    <div class="fx"><label for="hrrest">FC em repouso</label><input id="hrrest" inputmode="numeric" maxlength="3" placeholder="ex.: 55"><small>bpm</small></div>
+    <div class="fx"><label for="lthr">LTHR <span>(opcional)</span></label><input id="lthr" inputmode="numeric" maxlength="3" placeholder="ex.: 172"><small>bpm</small></div>
+  </div>
+  <p class="tip" id="hrnote"></p>
+  <div id="zl" style="border-top:1px solid var(--line);margin-top:10px"></div>
+  <div class="zin" style="margin-top:18px"><label for="t10">Tempo nos 10 km</label><input id="t10" inputmode="numeric" value="55:00" aria-describedby="t10h"><span class="tip" id="t10h" style="margin:0">mm:ss · só para os ritmos de referência</span></div>
   <div class="pred" id="pred"></div>
-  <p class="tip">A frequência cardíaca é uma referência em % da FC máxima. Na primeira semana confirma as zonas pela sensação (RPE) e pela respiração.</p>
+  <p class="tip">Como medir: FC em repouso de manhã, deitado, antes de te levantares. LTHR: média de FC dos últimos 20 min de 30 min a fundo, sozinho. A FC máxima de um teste ou de uma prova vale mais do que fórmulas.</p>
 </section>
 
 <style>
@@ -345,7 +357,7 @@ function build(){
   else{const z3=w.l[1].some(p=>p.z==="Z3");put(6,{type:"longa",title:"Longa "+w.l[0]+" km",sub:z3?w.l[1].map(p=>p.v.replace(" km","")+" "+p.z).join(" + "):"Z2 · contínua",km:w.l[0],steps:w.l[1],why:z3?"Ritmo de prova em fadiga: ensina o corpo a segurar os 5:55 no fim.":"Base aeróbia e resistência muscular. Leva água e um gel acima de 75 min."})}
   return{n:i+1,start:iso(s),phase:w.ph,rir:w.rir,deload:!!w.deload,note:w.note,sessions:ses};
  });
- return{id:"cascais-2027",name:"Meia Maratona de Cascais + força",goal:"Terminar em cerca de 2h05 e ganhar massa muscular",reference:{test:"10 km",time:fmtT(st.t10)},race:{name:"Montepio Meia Maratona de Cascais",date:"2027-02-07",distanceKm:21.1,start:"09:00"},zones:Object.entries(ZN).map(([k,z])=>({zone:k,name:z.n,pace:zp(k),rpe:z.rpe,hrMax:z.hr})),phases:[{name:"Base",weeks:[1,2]},{name:"Construção",weeks:[3,4]},{name:"Pico",weeks:[5]},{name:"Taper",weeks:[6,7]}],weeks:weeks.map(w=>({...w,sessions:w.sessions.map(s=>({...s,steps:s.steps?.map(p=>({...p,pace:pace(p)}))}))}))};
+ return{id:"cascais-2027",name:"Meia Maratona de Cascais + força",goal:"Terminar em cerca de 2h05 e ganhar massa muscular",reference:{test:"10 km",time:fmtT(st.t10)},race:{name:"Montepio Meia Maratona de Cascais",date:"2027-02-07",distanceKm:21.1,start:"09:00"},zones:Object.entries(ZN).map(([k,z])=>({zone:k,name:z.n,bpm:hrz().Z[k],pace:zp(k),rpe:z.rpe})),hrMethod:hrz().m,phases:[{name:"Base",weeks:[1,2]},{name:"Construção",weeks:[3,4]},{name:"Pico",weeks:[5]},{name:"Taper",weeks:[6,7]}],weeks:weeks.map(w=>({...w,sessions:w.sessions.map(s=>({...s,steps:s.steps?.map(p=>({...p,bpm:hrS(p.z),pace:pace(p)}))}))}))};
 }
 /* ---------- Estado ---------- */
 let st={done:{},sets:{},moves:{},miss:{},t10:3300};
@@ -429,7 +441,7 @@ function profile(x){const S=segs(x),tot=S.reduce((a,s)=>a+s.sec,0);if(!tot)retur
  <div class="pw">${[50,100].map(g=>`<div class="gl" style="bottom:${g/max*100}%"><span>${g}%</span></div>`).join("")}
  <div class="bars">${S.map(s=>`<i class="${s.lo?"lo":""}" style="--bc:${c};flex:${s.sec} 1 0;height:${Math.min(s.pct,max)/max*100}%" title="${esc(s.label)} · ${s.pct}%">${!s.lo&&s.sec/tot>.12?`<em>${esc(s.label)}</em>`:""}</i>`).join("")}</div></div>
  <div class="px">${ticks.map(t=>`<span style="left:${t/tot*100}%">${t?fmtD(t).replace(" min","′"):"0"}</span>`).join("")}</div></div>`}
-function stepsHtml(x){return profile(x)+`<div class="steps">${x.steps.map((p,i)=>p.k==="rep"?`<div class="stp rep"><i>${p.n}×</i><span><b>${esc(p.l==="Repetição"?p.v:p.l+" de "+p.v)} ${zt(p.z)}</b><small>Recuperação: ${esc(p.rec)}</small></span><em>${pace(p)}</em></div>`:`<div class="stp"><i>${i+1}</i><span><b>${esc(p.l)} ${zt(p.z)}</b><small>${esc(p.v)}</small></span><em>${pace(p)}</em></div>`).join("")}</div>${x.why?`<p class="why"><b>Objetivo:</b> ${esc(x.why)}</p>`:""}`}
+function stepsHtml(x){return profile(x)+`<div class="steps">${x.steps.map((p,i)=>p.k==="rep"?`<div class="stp rep"><i>${p.n}×</i><span><b>${esc(p.l==="Repetição"?p.v:p.l+" de "+p.v)} ${zt(p.z)}</b><small>Recuperação: ${esc(p.rec)}${/^\d+ s$|^[1-4]00 m$/.test(p.v)?" · curta demais para a FC subir: guia-te pelo ritmo":""}</small></span><em>${hrS(p.z)}<small>${pace(p)}</small></em></div>`:`<div class="stp"><i>${i+1}</i><span><b>${esc(p.l)} ${zt(p.z)}</b><small>${esc(p.v)}</small></span><em>${hrS(p.z)}<small>${pace(p)}</small></em></div>`).join("")}</div>${x.why?`<p class="why"><b>Objetivo:</b> ${esc(x.why)}</p>`:""}`}
 function setsHtml(x){return x.exercises.map((e,i)=>`<div class="ex"><h4>${esc(e.name)}<small>${e.sets} × ${esc(e.reps)}</small></h4><div class="set hd"><span>Série</span><span>Reps</span><span>RIR</span><span>Descanso</span><span></span></div>${[...Array(e.sets)].map((_,j)=>{const k=x.id+"-"+i+"-"+j;return `<div class="set${st.sets[k]?" dn":""}"><span class="no">${j+1}</span><span>${esc(e.reps)}</span><span>${esc(e.rir)}</span><span>${e.rest>=60?Math.floor(e.rest/60)+":"+String(e.rest%60).padStart(2,"0"):e.rest+" s"}</span><button class="chk" data-k="${k}" data-r="${e.rest}" aria-label="Série ${j+1} feita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}).join("")}</div>`).join("")}
 function hero(x){const t=T[x.type],d=pd(x.date);return `<div class="hero" style="--c:${t[1]};--fg:${t[2]}"><small>${t[0]} · ${DL[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]}${x.holiday?" · "+x.holiday:""}</small><h3>${esc(x.title)}</h3><p>${esc(x.sub)}</p></div>`}
 let openId=null;
@@ -463,7 +475,20 @@ function planv(){const dl=Math.round((RACE-pd(TODAY))/864e5);$("pdays").textCont
  $("ll").innerHTML=plan.weeks.map(w=>{const x=w.sessions.find(s=>s.type==="longa"||s.type==="prova"),kz=x.type==="prova"?21.1:x.steps.filter(p=>p.z==="Z3").reduce((a,p)=>a+parseFloat(p.v.replace(",",".")),0);
   return `<div class="lr"><span>S${w.n}</span><span class="t"><i style="--c:#0f9d8a;width:${(x.km-kz)/21.1*100}%"></i><i style="--c:var(--ink);width:${kz/21.1*100}%"></i></span><b>${kmS(x.km)}</b></div>`}).join("")}
 /* ---------- Zonas ---------- */
-function zonas(){$("zl").innerHTML=Object.entries(ZN).map(([k,z])=>`<div class="zr">${zt(k)}<span><b>${z.n}</b><small>${z.u} · RPE ${z.rpe} · ${z.hr} FC máx.</small></span><em>${zp(k)}</em></div>`).join("");
+/* ---------- Zonas de FC (bpm) ---------- */
+const HRX={max:190,rest:55};
+function hrz(){const h=st.hr||{},mx=h.max||HRX.max,rs=h.rest||HRX.rest,ex=!h.max,Z={};
+ if(h.lthr){const L=h.lthr,f=[[0,.85],[.85,.89],[.90,.94],[.95,.99],[1,1.06]];["Z1","Z2","Z3","Z4","Z5"].forEach((k,i)=>Z[k]=[i?Math.round(L*f[i][0]):null,Math.round(L*f[i][1])]);return{Z,m:"LTHR (Friel) · "+L+" bpm",ex:false}}
+ const R=mx-rs,f=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1]],k=h.rest||!h.max;
+ ["Z1","Z2","Z3","Z4","Z5"].forEach((z,i)=>Z[z]=k?[Math.round(rs+R*f[i][0]),Math.round(rs+R*f[i][1])]:[Math.round(mx*f[i][0]),Math.round(mx*f[i][1])]);
+ return{Z,m:k?"Karvonen · reserva "+mx+"–"+rs+" bpm":"% da FC máxima · "+mx+" bpm",ex}}
+function hrS(z){const r=hrz().Z[z];return r[0]===null?"< "+r[1]+" bpm":r[0]+"–"+r[1]+" bpm"}
+function zonas(){const H=hrz();$("zm").textContent=H.m;
+ $("hrnote").innerHTML=H.ex?"<b style=\"color:var(--red)\">Valores de exemplo.</b> Mete a tua FC máxima e de repouso para as zonas serem tuas.":st.hr?.lthr?"Zonas pelo teu limiar de lactato: o método mais preciso.":st.hr?.rest?"Zonas pela reserva cardíaca (Karvonen). Com o LTHR ficam mais precisas.":"Só com a FC máxima: o método menos preciso. Junta a FC em repouso.";
+ $("zl").innerHTML=Object.entries(ZN).map(([k,z])=>`<div class="zr">${zt(k)}<span><b>${z.n}</b><small>${z.u} · RPE ${z.rpe}</small></span><em>${hrS(k)}<span class="pc">${zp(k)}</span></em></div>`).join("");
+ const riegel=st.t10*Math.pow(2.10975,1.06),goal=(p10()+HM)*21.0975;
+ $("pred").innerHTML=`<div><b>${fmtT(riegel)}</b><small>meia maratona prevista pelo teu 10 km, com treino completo</small></div><div><b>${fmtT(goal)}</b><small>objetivo do plano a ${mmss(p10()+HM)}/km, com margem de segurança</small></div>`}
+function zonasOld(){$("zl").innerHTML=Object.entries(ZN).map(([k,z])=>`<div class="zr">${zt(k)}<span><b>${z.n}</b><small>${z.u} · RPE ${z.rpe} · ${z.hr} FC máx.</small></span><em>${zp(k)}</em></div>`).join("");
  const riegel=st.t10*Math.pow(2.10975,1.06),goal=(p10()+HM)*21.0975;
  $("pred").innerHTML=`<div><b>${fmtT(riegel)}</b><small>meia maratona prevista pelo teu 10 km, com treino completo</small></div><div><b>${fmtT(goal)}</b><small>objetivo do plano a ${mmss(p10()+HM)}/km, com margem de segurança</small></div>`}
 function redraw(){plan=build();week();today();planv();zonas();$("json").textContent=JSON.stringify(plan,null,2);if(openId)sheet(openId)}
@@ -481,6 +506,9 @@ $("seg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(plan,null,2));$("cp").textContent="Copiado"}catch(e){$("cp").textContent="Seleciona o texto abaixo"}setTimeout(()=>$("cp").textContent="Copiar plano em JSON",1800)};
 $("rs").onclick=()=>{st={done:{},sets:{},moves:{},miss:{},t10:st.t10};save();redraw()};
 $("t10").value=mmss(st.t10);
+[["hrmax","max",150,230],["hrrest","rest",30,100],["lthr","lthr",120,215]].forEach(([id,k,lo,hi])=>{const el=$(id);el.value=st.hr?.[k]||"";
+ el.addEventListener("change",()=>{const v=parseInt(el.value,10);st.hr=st.hr||{};if(!el.value.trim())delete st.hr[k];else if(v>=lo&&v<=hi)st.hr[k]=v;else{el.value=st.hr[k]||"";return}
+  if(st.hr.max&&st.hr.rest&&st.hr.rest>=st.hr.max-40){delete st.hr.rest;$("hrrest").value=""}save();redraw()})});
 $("t10").addEventListener("change",()=>{const m=$("t10").value.trim().match(/^(\d{1,3}):([0-5]\d)$/);if(!m){$("t10").value=mmss(st.t10);return}const s=(+m[1])*60+(+m[2]);if(s<1500||s>5400){$("t10").value=mmss(st.t10);return}st.t10=s;save();redraw()});
 /* ---------- Arrastar ---------- */
 let dg=null;
