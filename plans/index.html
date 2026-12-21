@@ -351,7 +351,8 @@ function build(){
   const s=add(START,i*7),ses=[];
   const put=(day,o)=>ses.push({id:`w${i+1}-${o.type}-${day}`,day,status:"planeado",...o});
   put(0,{type:"sup",title:w.race?"Força A leve":"Força A",sub:w.race?"Superior · 2 séries · RIR 3":"Superior · RIR "+w.rir,exercises:ex(FA,w.race?{f:.5}:w.deload?{d:-1}:{},w.rir)});
-  put(1,{type:"qual",title:w.q[0],sub:w.q[2].filter(p=>p.k==="rep"&&p.l!=="Acelerações").map(p=>p.z)[0]+" · "+kmS(w.q[1])+" km",km:w.q[1],steps:w.q[2],why:w.q[3]});
+  const qz=w.q[2].filter(p=>p.k==="rep"&&p.l!=="Acelerações").map(p=>p.z)[0],qk={Z5:"Intervalos",Z4:"Limiar",Z3:"Ritmo de prova"}[qz];
+  put(1,{type:"qual",kind:qk,title:qk+" · "+w.q[0],sub:qz+" · "+kmS(w.q[1])+" km",km:w.q[1],steps:w.q[2],why:w.q[3]});
   if(!w.race)put(2,{type:"inf",title:"Força B",sub:"Inferior + core · "+(w.half?"metade":"RIR "+w.rir),exercises:ex(FB,w.half?{f:.5}:w.deload?{d:-1}:{},w.rir)});
   put(3,{type:"facil",title:"Fácil "+w.e[0]+" km",sub:"Z2"+(w.e[1]?" + "+w.e[1]+" acelerações":""),km:w.e[0],steps:[run("Contínua",w.e[0]+" km","Z2"),...(w.e[1]?[strides(w.e[1])]:[])],why:"Volume aeróbio que recupera. Se tiveres dúvidas, vai mais devagar."});
   if(!w.race)put(w.cMove??4,w.lightC?{type:"hib",light:true,title:"Força C leve",sub:"Superior + remo · RIR "+w.rir,exercises:ex([...FC.slice(0,3),["Remo 4 × 500 m em Z2",4,"500 m",60]],{},w.rir)}:{type:"hib",title:"Força C",sub:"Híbrido · "+(w.half?"metade":"RIR "+w.rir),exercises:ex(FC,w.half?{f:.5}:w.deload?{d:-1}:{},w.rir)});
