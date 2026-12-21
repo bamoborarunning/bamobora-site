@@ -25,6 +25,8 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:poi
 .pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pill.dk{color:var(--ink);border-color:var(--ink)}.pill.bad{color:var(--red);border-color:var(--red)}
 .sq{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block;flex:none}
 .z{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;border:1.5px solid var(--ink);line-height:1.4;white-space:nowrap}.z.h{background:var(--ink);color:var(--bg)}
+[data-view]{display:none}[data-view].on{display:block}
+[data-view].on>.sec:first-child{margin-top:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -126,7 +128,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .kpis em{font-style:normal;font-size:.5em;color:var(--mute);font-weight:500;margin-left:2px}.kpis small{color:var(--mute);font-size:13px}
 .tip{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style>
-<section id="semana" aria-label="Semana">
+<section id="semana" data-view="semana" aria-label="Semana">
   <div class="mh">
     <h1 id="wt">Semana 1<span></span></h1>
     <div class="arw">
@@ -153,7 +155,7 @@ button.r:hover{background:var(--soft)}
 .r.fer .dt b,.r.fer .dt small{color:var(--red)}.r.miss .tx b span{text-decoration:line-through;color:var(--mute)}
 .note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
 </style>
-<section aria-label="Agenda">
+<section data-view="semana" aria-label="Agenda">
   <h2 class="sec">Agenda <small>toca num treino para o abrir</small></h2>
   <div id="agenda"></div>
   <p class="note" id="wnote"></p>
@@ -190,7 +192,7 @@ button.r:hover{background:var(--soft)}
 .stp.rep{background:var(--soft);border-radius:10px;border:0;margin:4px 0;padding:12px 8px}
 .why{font-size:14px;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft)}.why b{font-weight:600}
 </style>
-<section id="hoje" aria-label="Hoje">
+<section id="hoje" data-view="hoje" aria-label="Hoje">
   <h2 class="sec">Hoje <small id="hd"></small></h2>
   <div id="today"></div>
 </section>
@@ -211,7 +213,7 @@ button.r:hover{background:var(--soft)}
 .prin{border-top:1px solid var(--line);margin-top:8px}.prin p{margin:0;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14.5px}.prin b{font-weight:600}
 @media(max-width:640px){.ph small{display:none}.ph button{min-height:64px}}
 </style>
-<section id="plano" aria-label="Plano">
+<section id="plano" data-view="plano" aria-label="Plano">
   <h2 class="sec">Plano <small id="pdays"></small></h2>
   <div class="ph" id="ph"></div>
   <div class="phn"><span>Base</span><span>Construção</span><span>Pico</span><span>Taper</span></div>
@@ -247,7 +249,7 @@ button.r:hover{background:var(--soft)}
 .pred{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .pred div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.pred b{display:block;font-size:clamp(28px,5vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1}.pred small{color:var(--mute);font-size:13px}
 </style>
-<section id="zonas" aria-label="Zonas">
+<section id="zonas" data-view="zonas" aria-label="Zonas">
   <h2 class="sec">Zonas de frequência cardíaca <small id="zm"></small></h2>
   <div class="hri">
     <div class="fx"><label for="age">Idade</label><input id="age" inputmode="numeric" maxlength="2" placeholder="ex.: 28"><small>anos</small></div>
@@ -269,7 +271,7 @@ button.r:hover{background:var(--soft)}
 .btn.gh{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.bd{background:none;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.btn:disabled{opacity:.35}
 pre{overflow:auto;max-height:320px;background:var(--soft);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.5;margin:12px 0 0}
 </style>
-<section id="dados" aria-label="Modelo de dados">
+<section id="dados" data-view="dados" aria-label="Modelo de dados">
   <h2 class="sec">Modelo de dados <small>como o plano fica guardado</small></h2>
   <div class="dm">
     <p><b>Plan</b><span>objetivo, prova, fases, tempo de referência (10 km)</span></p>
@@ -500,11 +502,16 @@ document.addEventListener("click",ev=>{if(noClick){noClick=false;return}
  const rs=ev.target.closest("[data-resched]");if(rs){resched(rs.dataset.resched);redraw();return}
  const c=ev.target.closest(".chk");if(c){const k=c.dataset.k;if(st.sets[k])delete st.sets[k];else{st.sets[k]=true;rest(+c.dataset.r)}save();redraw();return}
  const b=ev.target.closest("[data-id]");if(b&&b.id!=="today"&&!ev.target.closest(".sheet")){sheet(b.dataset.id);return}
- const w=ev.target.closest("[data-w]");if(w){wi=+w.dataset.w;redraw();$("semana").scrollIntoView({behavior:"smooth"})}});
+ const w=ev.target.closest("[data-w]");if(w){wi=+w.dataset.w;redraw();go("semana")}});
 $("prev").onclick=()=>{if(wi>0){wi--;redraw()}};$("next").onclick=()=>{if(wi<6){wi++;redraw()}};
 $("scrim").onclick=close;addEventListener("keydown",e=>{if(e.key==="Escape")close();if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft"&&!openId&&wi>0){wi--;redraw()}if(e.key==="ArrowRight"&&!openId&&wi<6){wi++;redraw()}});
 $("fab").onclick=()=>sheet($("today").dataset.id);
-$("seg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;[...$("seg").children].forEach(x=>x.setAttribute("aria-selected",x===b));$(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"})});
+const VIEWS=["hoje","semana","plano","zonas","dados"];
+function go(v){if(!VIEWS.includes(v))v="semana";document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("on",x.dataset.view===v));
+ [...$("seg").children].forEach(x=>x.setAttribute("aria-selected",x.dataset.go===v));try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0)}
+$("seg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)go(b.dataset.go)});
+addEventListener("hashchange",()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(plan,null,2));$("cp").textContent="Copiado"}catch(e){$("cp").textContent="Seleciona o texto abaixo"}setTimeout(()=>$("cp").textContent="Copiar plano em JSON",1800)};
 $("rs").onclick=()=>{st={done:{},sets:{},moves:{},miss:{},t10:st.t10};save();redraw()};
 $("t10").value=mmss(st.t10);
