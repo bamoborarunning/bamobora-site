@@ -25,7 +25,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:poi
 .pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pill.dk{color:var(--ink);border-color:var(--ink)}.pill.bad{color:var(--red);border-color:var(--red)}
 .sq{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block;flex:none}
 .z{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;border:1.5px solid var(--ink);line-height:1.4;white-space:nowrap}.z.h{background:var(--ink);color:var(--bg)}
-[data-view]{display:none}[data-view].on{display:block}
+html,body{overflow-anchor:none}[data-view]{display:none}[data-view].on{display:block}
 [data-view].on>.sec:first-child{margin-top:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -58,7 +58,7 @@ body:not(.locked) #auth{display:none}
     <small class="k">BAMOBORA</small>
     <h1 id="ah">Treina com plano.</h1>
     <p id="ap">Corrida e força numa semana só. Escreve o teu email e enviamos-te um código para entrares.</p>
-    <div class="wk" aria-hidden="true"><i style="--c:#e6327a"></i><i style="--c:#ff4a1c"></i><i style="--c:#7b4dff"></i><i style="--c:#3b82f6"></i><i style="--c:#ffc21a"></i><i></i><i style="--c:#0f9d8a"></i></div>
+    <div class="wk" aria-hidden="true"><i style="--c:#ff4a1c"></i><i style="--c:#2f6bff"></i><i style="--c:#ff4a1c"></i><i style="--c:#2f6bff"></i><i style="--c:#ff4a1c"></i><i></i><i style="--c:#2f6bff"></i></div>
     <form id="af" novalidate>
       <div class="fl" id="fe"><label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email" inputmode="email" required></div>
       <div class="fl" id="fc" hidden><label for="acode">Código de 6 dígitos</label><input id="acode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
@@ -92,7 +92,7 @@ body:not(.locked) #auth{display:none}
 
 <style>
 .mh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:20px 0 2px}
-.mh h1{margin:0;font:600 clamp(40px,8vw,64px)/.95 "Instrument Sans",sans-serif;letter-spacing:-.03em}
+.mh h1{margin:0;font:600 clamp(34px,9vw,64px)/.95 "Instrument Sans",sans-serif;letter-spacing:-.03em}
 .mh h1 span{font-size:.4em;font-weight:500;color:var(--mute);margin-left:8px;letter-spacing:-.01em;white-space:nowrap}
 .arw{display:flex;gap:6px}.arw button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
 .arw button:hover:not(:disabled){background:var(--soft)}.arw button:disabled{opacity:.3}.arw svg{width:18px;height:18px}
@@ -128,7 +128,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .kpis em{font-style:normal;font-size:.5em;color:var(--mute);font-weight:500;margin-left:2px}.kpis small{color:var(--mute);font-size:13px}
 .tip{font-size:13px;color:var(--mute);margin:10px 0 0}
 </style>
-<section id="semana" data-view="semana" aria-label="Semana">
+<section id="v-semana" data-view="semana" aria-label="Semana">
   <div class="mh">
     <h1 id="wt">Semana 1<span></span></h1>
     <div class="arw">
@@ -192,7 +192,7 @@ button.r:hover{background:var(--soft)}
 .stp.rep{background:var(--soft);border-radius:10px;border:0;margin:4px 0;padding:12px 8px}
 .why{font-size:14px;margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--soft)}.why b{font-weight:600}
 </style>
-<section id="hoje" data-view="hoje" aria-label="Hoje">
+<section id="v-hoje" data-view="hoje" aria-label="Hoje">
   <h2 class="sec">Hoje <small id="hd"></small></h2>
   <div id="today"></div>
 </section>
@@ -213,13 +213,13 @@ button.r:hover{background:var(--soft)}
 .prin{border-top:1px solid var(--line);margin-top:8px}.prin p{margin:0;padding:12px 2px;border-bottom:1px solid var(--line);font-size:14.5px}.prin b{font-weight:600}
 @media(max-width:640px){.ph small{display:none}.ph button{min-height:64px}}
 </style>
-<section id="plano" data-view="plano" aria-label="Plano">
+<section id="v-plano" data-view="plano" aria-label="Plano">
   <h2 class="sec">Plano <small id="pdays"></small></h2>
   <div class="ph" id="ph"></div>
   <div class="phn"><span>Base</span><span>Construção</span><span>Pico</span><span>Taper</span></div>
   <h2 class="sec" style="font-size:16px;margin-top:24px">Treino longo por semana <small>km</small></h2>
   <div class="ll" id="ll"></div>
-  <div class="lg"><span><i class="sq" style="--c:#0f9d8a"></i>Z2 fácil</span><span><i class="sq" style="--c:var(--ink)"></i>Z3 ritmo de prova</span></div>
+  <div class="lg"><span><i class="sq" style="--c:#2f6bff"></i>Z2 fácil</span><span><i class="sq" style="--c:var(--ink)"></i>Z3 ritmo de prova</span></div>
   <h2 class="sec" style="font-size:16px;margin-top:24px">Como o plano está construído</h2>
   <div class="prin">
     <p><b>80/20.</b> Cerca de 80% dos quilómetros em Z1–Z2 e 20% em Z3–Z5. O fácil é mesmo fácil, para os dias duros saírem bem.</p>
@@ -249,7 +249,7 @@ button.r:hover{background:var(--soft)}
 .pred{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .pred div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.pred b{display:block;font-size:clamp(28px,5vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1}.pred small{color:var(--mute);font-size:13px}
 </style>
-<section id="zonas" data-view="zonas" aria-label="Zonas">
+<section id="v-zonas" data-view="zonas" aria-label="Zonas">
   <h2 class="sec">Zonas de frequência cardíaca <small id="zm"></small></h2>
   <div class="hri">
     <div class="fx"><label for="age">Idade</label><input id="age" inputmode="numeric" maxlength="2" placeholder="ex.: 28"><small>anos</small></div>
@@ -271,7 +271,7 @@ button.r:hover{background:var(--soft)}
 .btn.gh{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.bd{background:none;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.btn:disabled{opacity:.35}
 pre{overflow:auto;max-height:320px;background:var(--soft);border-radius:12px;padding:14px;font-size:12.5px;line-height:1.5;margin:12px 0 0}
 </style>
-<section id="dados" data-view="dados" aria-label="Modelo de dados">
+<section id="v-dados" data-view="dados" aria-label="Modelo de dados">
   <h2 class="sec">Modelo de dados <small>como o plano fica guardado</small></h2>
   <div class="dm">
     <p><b>Plan</b><span>objetivo, prova, fases, tempo de referência (10 km)</span></p>
@@ -311,7 +311,8 @@ pre{overflow:auto;max-height:320px;background:var(--soft);border-radius:12px;pad
 <script>
 {
 /* ---------- Tipos de treino ---------- */
-const T={facil:["Corrida fácil","#3b82f6","#fff"],qual:["Qualidade","#ff4a1c","#fff"],longa:["Longa","#0f9d8a","#fff"],prova:["Prova","var(--ink)","var(--bg)"],sup:["Força superior","#e6327a","#fff"],inf:["Força inferior","#7b4dff","#fff"],hib:["Híbrido Hyrox","#ffc21a","#000"],mob:["Mobilidade","#b8e1ff","#000"]};
+const RC="#2f6bff",SC="#ff4a1c";
+const T={facil:["Corrida fácil",RC,"#fff"],qual:["Corrida de qualidade",RC,"#fff"],longa:["Corrida longa",RC,"#fff"],prova:["Prova",RC,"#fff"],sup:["Força superior",SC,"#fff"],inf:["Força inferior",SC,"#fff"],hib:["Força híbrida",SC,"#fff"],mob:["Mobilidade",SC,"#fff"]};
 const RUN=["facil","qual","longa","prova"];
 /* ---------- Zonas: offsets em s/km face ao ritmo de 10 km ---------- */
 const ZN={Z1:{n:"Recuperação",o:[105,null],rpe:"2",hr:"< 70%",u:"aquecimento, trote, dia antes da prova"},Z2:{n:"Aeróbio",o:[70,105],rpe:"3–4",hr:"70–80%",u:"base: fáceis e longos, conversa possível"},Z3:{n:"Ritmo de prova",o:[20,40],rpe:"5–6",hr:"80–87%",u:"ritmo de meia maratona, específico"},Z4:{n:"Limiar",o:[5,15],rpe:"7",hr:"87–92%",u:"sustentável ~1 h, 3–4 palavras seguidas"},Z5:{n:"VO2máx",o:[-35,-15],rpe:"8–9",hr:"92–97%",u:"séries curtas, potência aeróbia"}};
@@ -477,7 +478,7 @@ function today(){const a=all().sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:0),x
 function planv(){const dl=Math.round((RACE-pd(TODAY))/864e5);$("pdays").textContent=dl>0?dl+" dias até 7 fev":"";
  $("ph").innerHTML=plan.weeks.map((w,i)=>{const ses=w.sessions.map(x=>({...x,date:dateOf(w,x)})),dn=ses.filter(isDone).length,s=pd(w.start);return `<button data-w="${i}" aria-current="${i===wi}"><b>S${w.n}</b><small>${s.getDate()} ${MES[s.getMonth()]}</small><u><i style="width:${dn/ses.length*100}%"></i></u></button>`}).join("");
  $("ll").innerHTML=plan.weeks.map(w=>{const x=w.sessions.find(s=>s.type==="longa"||s.type==="prova"),kz=x.type==="prova"?21.1:x.steps.filter(p=>p.z==="Z3").reduce((a,p)=>a+parseFloat(p.v.replace(",",".")),0);
-  return `<div class="lr"><span>S${w.n}</span><span class="t"><i style="--c:#0f9d8a;width:${(x.km-kz)/21.1*100}%"></i><i style="--c:var(--ink);width:${kz/21.1*100}%"></i></span><b>${kmS(x.km)}</b></div>`}).join("")}
+  return `<div class="lr"><span>S${w.n}</span><span class="t"><i style="--c:${RC};width:${(x.km-kz)/21.1*100}%"></i><i style="--c:var(--ink);width:${kz/21.1*100}%"></i></span><b>${kmS(x.km)}</b></div>`}).join("")}
 /* ---------- Zonas ---------- */
 /* ---------- Zonas de FC (bpm) ---------- */
 const HRX={max:190,rest:55};
