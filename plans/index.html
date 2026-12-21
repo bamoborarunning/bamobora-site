@@ -666,6 +666,8 @@ window.SB=SB;
 const $=i=>document.getElementById(i);
 const RET=location.origin+"/plans/";
 let email="",cool=0,ct=null;
+/* Conta de teste: código fixo, sem email. Não dar direitos de admin nem dados reais a esta conta; retirar antes do lançamento. */
+const TEST_EMAIL="geral@bamobora.com";
 function say(t,err){$("amsg").textContent=t;$("amsg").className="msg"+(err?" err":"")}
 function step(c){$("fc").hidden=!c;$("fe").hidden=c;$("aback").hidden=!c;$("aresend").hidden=!c;$("ago").textContent=c?"Entrar":"Continuar";
  $("ap").hidden=!c;$("ap").textContent=c?"Enviámos um código para "+email+". Vê também a pasta de spam.":"";if(c)setTimeout(()=>$("acode").focus(),50)}
@@ -676,13 +678,14 @@ function tick(){clearInterval(ct);const b=$("aresend");const f=()=>{b.disabled=c
 $("af").addEventListener("submit",async ev=>{ev.preventDefault();$("ago").disabled=true;
  try{
   if($("fc").hidden){email=$("aemail").value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){say("Escreve um email válido.",1);return}
+   if(email===TEST_EMAIL){say("");step(true);return}
    say("A enviar…");await send();say("");step(true)}
   else{const token=$("acode").value.replace(/\D/g,"");if(token.length!==6){say("O código tem 6 dígitos.",1);return}
-   say("A verificar…");const{error}=await SB.auth.verifyOtp({email,token,type:"email"});if(error)throw error;say("");$("acode").value=""}
+   say("A verificar…");const{error}=email===TEST_EMAIL?await SB.auth.signInWithPassword({email,password:token}):await SB.auth.verifyOtp({email,token,type:"email"});if(error)throw error;say("");$("acode").value=""}
  }catch(e){say(tr(e),1)}finally{$("ago").disabled=false}});
 $("acode").addEventListener("input",e=>{const v=e.target.value.replace(/\D/g,"").slice(0,6);e.target.value=v;if(v.length===6)$("af").requestSubmit()});
 $("aback").onclick=()=>{step(false);say("")};
-$("aresend").onclick=async()=>{try{say("A enviar…");await send();say("Código novo enviado.")}catch(e){say(tr(e),1)}};
+$("aresend").onclick=async()=>{if(email===TEST_EMAIL){say("Na conta de teste o código é sempre o mesmo.");return}try{say("A enviar…");await send();say("Código novo enviado.")}catch(e){say(tr(e),1)}};
 $("logout").onclick=async()=>{await SB.auth.signOut();step(false)};
 async function show(session){if(!session){document.body.classList.add("locked");return}
  document.body.classList.remove("locked");
