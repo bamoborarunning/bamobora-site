@@ -53,19 +53,18 @@ body.locked .app,body.locked .fab{display:none}
 body:not(.locked) #auth{display:none}
 .foot{margin-top:28px;font-size:12px;color:var(--mute)}
 </style>
-<main id="auth" aria-label="Entrar">
+<main id="auth" aria-label="Iniciar sessão">
+  <header class="ahd"><a class="bmlogo" href="/" aria-label="BAMOBORA"></a></header>
   <div class="ac">
-    <span class="bmlogo" role="img" aria-label="BAMOBORA"></span>
-    <h1 id="ah" class="vh">Entrar</h1>
-    <p id="ap" hidden></p>
+    <h1 class="lt">Iniciar sessão</h1>
+    <p id="ap" class="sub"></p>
     <form id="af" novalidate>
       <div class="fl" id="fe"><label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email" inputmode="email" required></div>
-      <div class="fl" id="fc" hidden><label for="acode">Código de 6 dígitos</label><input id="acode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
-      <button class="ab" id="ago" type="submit">Enviar código</button>
+      <div class="fl" id="fc" hidden><label for="acode">Código</label><input id="acode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+      <button class="ab" id="ago" type="submit">Continuar</button>
       <p class="msg" id="amsg" role="status"></p>
     </form>
     <div class="alt"><button id="aback" type="button" hidden>Usar outro email</button><button id="aresend" type="button" hidden>Reenviar código</button></div>
-    <p class="foot">Ao entrar aceitas que guardemos os teus dados de treino.</p>
   </div>
 </main>
 <div class="app">
@@ -338,6 +337,18 @@ body,button,input{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter
 .band{font-size:12px;letter-spacing:.06em}.band small{font-family:"Helvetica Neue",Arial,sans-serif;text-transform:none;letter-spacing:0}
 .c.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .ab,.btn{font-size:14px;letter-spacing:.16em}
+#auth{display:block;min-height:100vh;padding:calc(20px + var(--st)) max(16px,3vw) calc(24px + var(--sb));background:var(--bg)}
+.ahd{display:flex;align-items:center;min-height:34px}
+#auth .ac{width:min(380px,100%);margin:clamp(80px,22vh,220px) auto 0}
+#auth .lt{font:700 13px/1 var(--lab);text-transform:uppercase;letter-spacing:.18em;margin:0 0 28px}
+#auth .sub{font-size:14px;color:var(--mute);margin:-14px 0 24px;min-height:0}#auth .sub:empty{display:none}
+#auth .fl{gap:2px;margin-bottom:28px}
+#auth .fl label{font:500 11px/1 var(--lab);text-transform:uppercase;letter-spacing:.16em;color:var(--mute)}
+#auth .fl input{height:42px;border:0;border-bottom:1px solid var(--ink);padding:0;background:transparent;font-size:16px}
+#auth .fl input:focus{outline:0;border-bottom-width:2px}
+#auth .ab{height:50px;margin-top:4px;font:700 13px/1 var(--lab);letter-spacing:.18em;text-transform:uppercase}
+#auth .msg{font-size:13px}
+#auth .alt{justify-content:space-between;margin-top:8px}#auth .alt button{font:500 11px/1 var(--lab);text-transform:uppercase;letter-spacing:.14em;text-decoration:underline;text-underline-offset:4px}
 .bmlogo{display:block;width:168px;height:23px;background:var(--ink);-webkit-mask:url(/img/bamobora-wordmark-asfalto.svg) left center/contain no-repeat;mask:url(/img/bamobora-wordmark-asfalto.svg) left center/contain no-repeat}
 .ac .bmlogo{margin:0 auto 40px;width:220px;height:30px;-webkit-mask-position:center;mask-position:center}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ac #ap{font-size:14px;margin:0 0 16px}.foot{text-align:center;font-size:12px!important;color:var(--mute)}
 .mh{align-items:center;margin:22px 0 0}.mh h1{font:700 15px/1 var(--lab);letter-spacing:.14em}.mh h1 span{margin-left:0;font-size:15px;color:var(--ink);letter-spacing:.14em}
@@ -656,7 +667,7 @@ const $=i=>document.getElementById(i);
 const RET=location.origin+"/plans/";
 let email="",cool=0,ct=null;
 function say(t,err){$("amsg").textContent=t;$("amsg").className="msg"+(err?" err":"")}
-function step(c){$("fc").hidden=!c;$("fe").hidden=c;$("aback").hidden=!c;$("aresend").hidden=!c;$("ago").textContent=c?"Entrar":"Enviar código";
+function step(c){$("fc").hidden=!c;$("fe").hidden=c;$("aback").hidden=!c;$("aresend").hidden=!c;$("ago").textContent=c?"Entrar":"Continuar";
  $("ap").hidden=!c;$("ap").textContent=c?"Enviámos um código para "+email+". Vê também a pasta de spam.":"";if(c)setTimeout(()=>$("acode").focus(),50)}
 const PT={"Token has expired or is invalid":"Código errado ou expirado. Pede um novo.","Email rate limit exceeded":"Pediste muitos códigos. Espera um minuto e tenta outra vez."};
 const tr=e=>PT[e?.message]||(e?.status===429?"Pediste muitos códigos. Espera um minuto.":e?.message)||"Algo falhou. Tenta outra vez.";
