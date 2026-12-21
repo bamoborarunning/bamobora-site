@@ -55,10 +55,10 @@ body:not(.locked) #auth{display:none}
 </style>
 <main id="auth" aria-label="Entrar">
   <div class="ac">
-    <small class="k">BAMOBORA</small>
+    <span class="bmlogo" role="img" aria-label="BAMOBORA"></span>
     <h1 id="ah">Treina com plano.</h1>
     <p id="ap">Corrida e força numa semana só. Escreve o teu email e enviamos-te um código para entrares.</p>
-    <div class="wk" aria-hidden="true"><i style="--c:#ff4a1c"></i><i style="--c:#2f6bff"></i><i style="--c:#ff4a1c"></i><i style="--c:#2f6bff"></i><i style="--c:#ff4a1c"></i><i></i><i style="--c:#2f6bff"></i></div>
+    <div class="wk" aria-hidden="true"><i style="--c:#353535"></i><i style="--c:#d2141e"></i><i style="--c:#353535"></i><i style="--c:#d2141e"></i><i style="--c:#353535"></i><i></i><i style="--c:#d2141e"></i></div>
     <form id="af" novalidate>
       <div class="fl" id="fe"><label for="aemail">Email</label><input id="aemail" type="email" autocomplete="email" inputmode="email" required></div>
       <div class="fl" id="fc" hidden><label for="acode">Código de 6 dígitos</label><input id="acode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
@@ -80,7 +80,7 @@ body:not(.locked) #auth{display:none}
 .seg button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
 </style>
 <header class="top">
-  <div class="brand"><b>Plans</b><span class="who"><small id="who"></small><button class="out" id="logout">Sair</button></span></div>
+  <div class="brand"><a class="bmlogo" href="/" aria-label="BAMOBORA"></a><span class="who"><small id="who"></small><button class="out" id="logout">Sair</button></span></div>
   <div class="seg" role="tablist" id="seg">
     <button role="tab" aria-selected="false" data-go="hoje">Hoje</button>
     <button role="tab" aria-selected="true" data-go="semana">Semana</button>
@@ -225,7 +225,7 @@ button.r:hover{background:var(--soft)}
   <div class="phn"><span>Base</span><span>Construção</span><span>Pico</span><span>Taper</span></div>
   <h2 class="sec" style="font-size:16px;margin-top:24px">Treino longo por semana <small>km</small></h2>
   <div class="ll" id="ll"></div>
-  <div class="lg"><span><i class="sq" style="--c:#2f6bff"></i>Z2 fácil</span><span><i class="sq" style="--c:var(--ink)"></i>Z3 ritmo de prova</span></div>
+  <div class="lg"><span><i class="sq" style="--c:#d2141e"></i>Z2 fácil</span><span><i class="sq" style="--c:var(--ink)"></i>Z3 ritmo de prova</span></div>
   <h2 class="sec" style="font-size:16px;margin-top:24px">Como o plano está construído</h2>
   <div class="prin">
     <p><b>80/20.</b> Cerca de 80% dos quilómetros em Z1–Z2 e 20% em Z3–Z5. O fácil é mesmo fácil, para os dias duros saírem bem.</p>
@@ -314,6 +314,36 @@ pre{overflow:auto;max-height:320px;background:var(--soft);border-radius:12px;pad
 </div>
 
 </div>
+<style id="bamobora-brand">
+@font-face{font-family:"BMB Ultra";src:url("/fonts/OTNeueMontreal-BoldUltraSqueezed.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"BMB Extra";src:url("/fonts/OTNeueMontreal-BoldExtraSqueezed.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"BMB Semi";src:url("/fonts/OTNeueMontreal-BookSemiSqueezed.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"BMB Semi";src:url("/fonts/OTNeueMontreal-MediumSemiSqueezed.otf") format("opentype");font-weight:600;font-display:swap}
+:root{--bg:light-dark(#fff,#000);--ink:light-dark(#353535,#fffbf0);--mute:light-dark(#5c5c5c,#a8a296);--line:light-dark(#d9d1bd,#3a3a3a);--soft:light-dark(#efe8d6,#161616);--red:#a63737;--disp:"BMB Ultra","Arial Narrow",sans-serif;--lab:"BMB Extra","Arial Narrow",sans-serif}
+body,button,input{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0}
+*{border-radius:0!important}
+.arw button,.fab,.stp>i,.set .no,.figbig .pp{border-radius:50%!important}
+.brand b{font:700 40px/1 var(--disp);text-transform:uppercase;letter-spacing:0}
+.brand small,.seg button,.pill,.dw,.r .dt small,.kpis small,.sec small,.meta,.tip,.hint,.lbl,.hero small,.prof .ph2 span,.set.hd,.fx label,.zin label,.phn,.ac small.k,.alt button,.foot,.mv button,.out,.band,.z,.ab,.btn,.ph small{font-family:var(--lab);text-transform:uppercase;letter-spacing:.12em;font-weight:500}
+.seg{background:transparent;padding:0;box-shadow:inset 0 0 0 1px var(--ink)}.seg button{height:40px;font-size:14px;color:var(--ink)}.seg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.mh h1,.ac h1{font:700 clamp(72px,20vw,140px)/.82 var(--disp);text-transform:uppercase;letter-spacing:0}
+.mh h1 span{font:500 .26em var(--lab);letter-spacing:.12em;color:var(--mute);margin-left:10px}
+.sec{font:700 44px/.9 var(--disp);text-transform:uppercase;letter-spacing:0;align-items:flex-end}
+.hero h3{font:700 clamp(64px,18vw,110px)/.85 var(--disp);text-transform:uppercase;letter-spacing:0;margin:6px 0}
+.kpis b,.pred b{font:700 clamp(72px,18vw,110px)/.85 var(--disp);letter-spacing:0}.kpis em{font-family:var(--lab);font-size:.3em;letter-spacing:.1em}
+.r .dt b{font:700 48px/.85 var(--disp)}.ph b{font:700 34px/.9 var(--disp)}
+.zr em{font:700 38px/.9 var(--disp)}.zr em .pc,.stp em small{font-family:var(--lab);letter-spacing:.08em}
+.ex h4{font:700 32px/.9 var(--disp);text-transform:uppercase}.ex h4 small{font-family:var(--lab);font-size:13px;letter-spacing:.1em}
+.stp em{font-family:var(--disp);font-size:24px;font-weight:700}
+.kpis div,.pred div{border-color:var(--ink)}
+.band{font-size:12px;letter-spacing:.06em}.band small{font-family:"Helvetica Neue",Arial,sans-serif;text-transform:none;letter-spacing:0}
+.c.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.ab,.btn{font-size:14px;letter-spacing:.16em}
+.bmlogo{display:block;width:168px;height:23px;background:var(--ink);-webkit-mask:url(/img/bamobora-wordmark-asfalto.svg) left center/contain no-repeat;mask:url(/img/bamobora-wordmark-asfalto.svg) left center/contain no-repeat}
+.ac .bmlogo{margin-bottom:22px}
+.mh{align-items:center;margin:22px 0 0}.mh h1{font:700 15px/1 var(--lab);letter-spacing:.14em}.mh h1 span{margin-left:0;font-size:15px;color:var(--ink);letter-spacing:.14em}
+.foot{font-family:"Helvetica Neue",Arial,sans-serif;text-transform:none;letter-spacing:0;font-weight:400}
+</style>
 <script>
 /* ---------- Ilustrações próprias dos exercícios (SVG, vista lateral ou frontal) ---------- */
 const FIG=(()=>{
@@ -374,7 +404,7 @@ const FIG=(()=>{
 <script>
 {
 /* ---------- Tipos de treino ---------- */
-const RC="#2f6bff",SC="#ff4a1c";
+const RC="#d2141e",SC="#353535";
 const T={facil:["Corrida fácil",RC,"#fff"],qual:["Corrida de qualidade",RC,"#fff"],longa:["Corrida longa",RC,"#fff"],prova:["Prova",RC,"#fff"],sup:["Força superior",SC,"#fff"],inf:["Força inferior",SC,"#fff"],hib:["Força híbrida",SC,"#fff"],mob:["Mobilidade",SC,"#fff"]};
 const RUN=["facil","qual","longa","prova"];
 /* ---------- Zonas: offsets em s/km face ao ritmo de 10 km ---------- */
@@ -467,7 +497,7 @@ function rules(w){const L=layout(w),out=[],li=L.findIndex(d=>d.some(s=>s.type===
 /* ---------- Semana ---------- */
 function week(){
  const w=plan.weeks[wi],s=pd(w.start),e=add(s,6),L=layout(w),ses=w.sessions.map(x=>({...x,date:dateOf(w,x)})),dn=ses.filter(isDone).length,R=rules(w);
- $("wt").innerHTML=`Semana ${w.n}<span>${s.getDate()}${s.getMonth()!==e.getMonth()?" "+MES[s.getMonth()]:""}–${e.getDate()} ${MES[e.getMonth()]}</span>`;
+ $("wt").innerHTML=`<span>${s.getDate()}${s.getMonth()!==e.getMonth()?" "+MES[s.getMonth()]:""}–${e.getDate()} ${MES[e.getMonth()]}</span>`;$("wt").setAttribute("aria-label",`Semana ${w.n}, ${s.getDate()} ${MES[s.getMonth()]} a ${e.getDate()} ${MES[e.getMonth()]}`);
  const dl=Math.round((RACE-pd(TODAY))/864e5);
  $("meta").innerHTML=`<b>${dl>0?dl+(dl===1?" dia":" dias"):dl===0?"Hoje":"Feito"}</b> para Cascais · <b>${dn} de ${ses.length}</b> treinos feitos · ${w.phase}${w.deload?" · absorção":""}`;
  $("prog").style.width=(dn/ses.length*100)+"%";
