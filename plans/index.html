@@ -173,6 +173,16 @@ button.r:hover{background:var(--soft)}
 .chk{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);display:grid;place-items:center;transition:background .15s}
 .chk svg{width:20px;height:20px;opacity:.25}
 .set.dn{background:var(--soft);border-radius:10px}.set.dn .chk{background:var(--ink);border-color:var(--ink);color:var(--bg)}.set.dn .chk svg{opacity:1}
+.prof{margin:16px 0 4px}
+.prof .ph2{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute);margin-bottom:8px}.prof .ph2 b{color:var(--ink);font-size:15px}
+.pw{position:relative;height:180px;margin-left:34px;border-bottom:1px solid var(--ink)}
+.pw .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:11px;color:var(--mute)}.pw .gl span{position:absolute;left:-34px;top:-8px;width:30px;text-align:right}
+.bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:1px}
+.bars i{position:relative;display:block;min-width:2px;background:var(--bc);border-radius:3px 3px 0 0}
+.bars i.lo{background:color-mix(in srgb,var(--bc) 30%,var(--bg))}
+.bars i em{position:absolute;bottom:100%;left:0;margin-bottom:4px;font-style:normal;font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
+.px{position:relative;height:18px;margin-left:34px;font-size:11px;color:var(--mute)}.px span{position:absolute;top:4px;transform:translateX(-50%)}.px span:first-child{transform:none}
+@media(max-width:640px){.pw{height:140px}.bars i em{display:none}}
 .steps{border-top:1px solid var(--line);margin-top:8px}
 .stp{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
 .stp>i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
@@ -397,7 +407,29 @@ function week(){
 }
 /* ---------- Detalhe ---------- */
 const zt=z=>`<span class="z${z==="Z4"||z==="Z5"?" h":""}">${z}</span>`;
-function stepsHtml(x){return `<div class="steps">${x.steps.map((p,i)=>p.k==="rep"?`<div class="stp rep"><i>${p.n}×</i><span><b>${esc(p.l==="Repetição"?p.v:p.l+" de "+p.v)} ${zt(p.z)}</b><small>Recuperação: ${esc(p.rec)}</small></span><em>${pace(p)}</em></div>`:`<div class="stp"><i>${i+1}</i><span><b>${esc(p.l)} ${zt(p.z)}</b><small>${esc(p.v)}</small></span><em>${pace(p)}</em></div>`).join("")}</div>${x.why?`<p class="why"><b>Objetivo:</b> ${esc(x.why)}</p>`:""}`}
+/* ---------- Gráfico do treino (largura = duração, altura = % do ritmo de limiar) ---------- */
+function segs(x){const thr=p10()+10,out=[];
+ const mid=p=>p.t?(p.t[0]+p.t[1])/2:(ZN[p.z].o[1]===null?ZN[p.z].o[0]+15:(ZN[p.z].o[0]+ZN[p.z].o[1])/2);
+ const dur=(v,pace)=>{const s=String(v).replace(",",".");let m;
+  if(m=s.match(/^(\d+):(\d+)/))return +m[1]*60+ +m[2];
+  if(m=s.match(/([\d.]+)\s*min/))return +m[1]*60;
+  if(m=s.match(/([\d.]+)\s*s\b/))return +m[1];
+  if(m=s.match(/([\d.]+)\s*km/))return +m[1]*pace;
+  if(m=s.match(/([\d.]+)\s*m\b/))return +m[1]/1000*pace;return 0};
+ const add=(sec,pace,z,label,lo)=>out.push({sec,pct:Math.round(thr/pace*100),z,label,lo});
+ x.steps.forEach(p=>{const pace=p10()+mid(p);
+  if(p.k!=="rep"){add(dur(p.v,pace),pace,p.z,p.l+": "+p.v+" · "+p.z,p.k==="wu"||p.k==="cd"||p.z==="Z1"||p.z==="Z2");return}
+  const walk=/andar/.test(p.rec),rp=walk?600:p10()+120;
+  for(let i=0;i<p.n;i++){add(dur(p.v,pace),pace,p.z,p.v+" · "+p.z,false);if(i<p.n-1||p.l==="Acelerações")add(dur(p.rec,rp),rp,walk?"":"Z1",(walk?"A andar ":"Trote ")+p.rec.replace(/ a (trote|andar)/,""),true)}});
+ return out}
+function profile(x){const S=segs(x),tot=S.reduce((a,s)=>a+s.sec,0);if(!tot)return "";const c=T[x.type][1],max=125;
+ const fmtD=s=>{s=Math.round(s/60);return s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):s+" min"};
+ const step=tot>5400?1800:tot>2400?900:600,ticks=[];for(let t=0;t<=tot;t+=step)ticks.push(t);
+ return `<div class="prof" role="img" aria-label="Perfil do treino: ${fmtD(tot)}"><div class="ph2"><span>Intensidade (% do limiar)</span><b>${fmtD(tot)}${x.km?" · ~"+kmS(x.km)+" km":""}</b></div>
+ <div class="pw">${[50,100].map(g=>`<div class="gl" style="bottom:${g/max*100}%"><span>${g}%</span></div>`).join("")}
+ <div class="bars">${S.map(s=>`<i class="${s.lo?"lo":""}" style="--bc:${c};flex:${s.sec} 1 0;height:${Math.min(s.pct,max)/max*100}%" title="${esc(s.label)} · ${s.pct}%">${!s.lo&&s.sec/tot>.12?`<em>${esc(s.label)}</em>`:""}</i>`).join("")}</div></div>
+ <div class="px">${ticks.map(t=>`<span style="left:${t/tot*100}%">${t?fmtD(t).replace(" min","′"):"0"}</span>`).join("")}</div></div>`}
+function stepsHtml(x){return profile(x)+`<div class="steps">${x.steps.map((p,i)=>p.k==="rep"?`<div class="stp rep"><i>${p.n}×</i><span><b>${esc(p.l==="Repetição"?p.v:p.l+" de "+p.v)} ${zt(p.z)}</b><small>Recuperação: ${esc(p.rec)}</small></span><em>${pace(p)}</em></div>`:`<div class="stp"><i>${i+1}</i><span><b>${esc(p.l)} ${zt(p.z)}</b><small>${esc(p.v)}</small></span><em>${pace(p)}</em></div>`).join("")}</div>${x.why?`<p class="why"><b>Objetivo:</b> ${esc(x.why)}</p>`:""}`}
 function setsHtml(x){return x.exercises.map((e,i)=>`<div class="ex"><h4>${esc(e.name)}<small>${e.sets} × ${esc(e.reps)}</small></h4><div class="set hd"><span>Série</span><span>Reps</span><span>RIR</span><span>Descanso</span><span></span></div>${[...Array(e.sets)].map((_,j)=>{const k=x.id+"-"+i+"-"+j;return `<div class="set${st.sets[k]?" dn":""}"><span class="no">${j+1}</span><span>${esc(e.reps)}</span><span>${esc(e.rir)}</span><span>${e.rest>=60?Math.floor(e.rest/60)+":"+String(e.rest%60).padStart(2,"0"):e.rest+" s"}</span><button class="chk" data-k="${k}" data-r="${e.rest}" aria-label="Série ${j+1} feita"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`}).join("")}</div>`).join("")}
 function hero(x){const t=T[x.type],d=pd(x.date);return `<div class="hero" style="--c:${t[1]};--fg:${t[2]}"><small>${t[0]} · ${DL[d.getDay()]}, ${d.getDate()} ${MES[d.getMonth()]}${x.holiday?" · "+x.holiday:""}</small><h3>${esc(x.title)}</h3><p>${esc(x.sub)}</p></div>`}
 let openId=null;
