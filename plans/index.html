@@ -235,7 +235,7 @@ button.r:hover{background:var(--soft)}
 .zr b{font-weight:600;display:block}.zr small{color:var(--mute);font-size:13.5px;display:block}
 .zr em{font-style:normal;font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .zr em small{font-size:12px;font-weight:500;text-align:right}
-.hri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.hri{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 4px}
 .fx{display:flex;flex-direction:column;gap:4px}.fx label{font-size:13px;font-weight:600}.fx label span{font-weight:400;color:var(--mute)}
 .fx input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);font-variant-numeric:tabular-nums;width:100%}.fx small{font-size:12px;color:var(--mute)}
 .zr em .pc{display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
@@ -250,7 +250,8 @@ button.r:hover{background:var(--soft)}
 <section id="zonas" aria-label="Zonas">
   <h2 class="sec">Zonas de frequência cardíaca <small id="zm"></small></h2>
   <div class="hri">
-    <div class="fx"><label for="hrmax">FC máxima</label><input id="hrmax" inputmode="numeric" maxlength="3" placeholder="ex.: 192"><small>bpm</small></div>
+    <div class="fx"><label for="age">Idade</label><input id="age" inputmode="numeric" maxlength="2" placeholder="ex.: 28"><small>anos</small></div>
+    <div class="fx"><label for="hrmax">FC máxima <span>(se souberes)</span></label><input id="hrmax" inputmode="numeric" maxlength="3" placeholder="pela idade"><small>bpm medidos</small></div>
     <div class="fx"><label for="hrrest">FC em repouso</label><input id="hrrest" inputmode="numeric" maxlength="3" placeholder="ex.: 55"><small>bpm</small></div>
     <div class="fx"><label for="lthr">LTHR <span>(opcional)</span></label><input id="lthr" inputmode="numeric" maxlength="3" placeholder="ex.: 172"><small>bpm</small></div>
   </div>
@@ -477,14 +478,15 @@ function planv(){const dl=Math.round((RACE-pd(TODAY))/864e5);$("pdays").textCont
 /* ---------- Zonas ---------- */
 /* ---------- Zonas de FC (bpm) ---------- */
 const HRX={max:190,rest:55};
-function hrz(){const h=st.hr||{},mx=h.max||HRX.max,rs=h.rest||HRX.rest,ex=!h.max,Z={};
+const estMax=a=>Math.round(208-0.7*a);
+function hrz(){const h=st.hr||{},mx=h.max||(h.age?estMax(h.age):HRX.max),rs=h.rest||HRX.rest,ex=!h.max&&!h.age,src=h.max?"medida":"estimada pela idade",Z={};
  if(h.lthr){const L=h.lthr,f=[[0,.85],[.85,.89],[.90,.94],[.95,.99],[1,1.06]];["Z1","Z2","Z3","Z4","Z5"].forEach((k,i)=>Z[k]=[i?Math.round(L*f[i][0]):null,Math.round(L*f[i][1])]);return{Z,m:"LTHR (Friel) · "+L+" bpm",ex:false}}
- const R=mx-rs,f=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1]],k=h.rest||!h.max;
+ const R=mx-rs,f=[[.5,.6],[.6,.7],[.7,.8],[.8,.9],[.9,1]],k=!!h.rest||ex;
  ["Z1","Z2","Z3","Z4","Z5"].forEach((z,i)=>Z[z]=k?[Math.round(rs+R*f[i][0]),Math.round(rs+R*f[i][1])]:[Math.round(mx*f[i][0]),Math.round(mx*f[i][1])]);
- return{Z,m:k?"Karvonen · reserva "+mx+"–"+rs+" bpm":"% da FC máxima · "+mx+" bpm",ex}}
+ return{Z,m:(k?"Karvonen · FC máx. "+mx+", repouso "+rs:"% da FC máx. · "+mx+" bpm")+(ex?"":" ("+src+")"),ex,mx,src}}
 function hrS(z){const r=hrz().Z[z];return r[0]===null?"< "+r[1]+" bpm":r[0]+"–"+r[1]+" bpm"}
 function zonas(){const H=hrz();$("zm").textContent=H.m;
- $("hrnote").innerHTML=H.ex?"<b style=\"color:var(--red)\">Valores de exemplo.</b> Mete a tua FC máxima e de repouso para as zonas serem tuas.":st.hr?.lthr?"Zonas pelo teu limiar de lactato: o método mais preciso.":st.hr?.rest?"Zonas pela reserva cardíaca (Karvonen). Com o LTHR ficam mais precisas.":"Só com a FC máxima: o método menos preciso. Junta a FC em repouso.";
+ $("hrnote").innerHTML=H.ex?"<b style=\"color:var(--red)\">Valores de exemplo.</b> Mete a tua idade (e a FC em repouso, se souberes) para as zonas serem tuas.":st.hr?.lthr?"Zonas pelo teu limiar de lactato: o método mais preciso.":(H.src==="estimada pela idade"?"FC máxima estimada pela idade ("+H.mx+" bpm, fórmula de Tanaka: 208 − 0,7 × idade). Pode falhar uns 10 bpm: uma FC máxima medida substitui-a. ":"")+(st.hr?.rest?"Zonas pela reserva cardíaca (Karvonen).":"Junta a FC em repouso para zonas mais certas.");
  $("zl").innerHTML=Object.entries(ZN).map(([k,z])=>`<div class="zr">${zt(k)}<span><b>${z.n}</b><small>${z.u} · RPE ${z.rpe}</small></span><em>${hrS(k)}<span class="pc">${zp(k)}</span></em></div>`).join("");
  const riegel=st.t10*Math.pow(2.10975,1.06),goal=(p10()+HM)*21.0975;
  $("pred").innerHTML=`<div><b>${fmtT(riegel)}</b><small>meia maratona prevista pelo teu 10 km, com treino completo</small></div><div><b>${fmtT(goal)}</b><small>objetivo do plano a ${mmss(p10()+HM)}/km, com margem de segurança</small></div>`}
@@ -506,7 +508,7 @@ $("seg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b
 $("cp").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(plan,null,2));$("cp").textContent="Copiado"}catch(e){$("cp").textContent="Seleciona o texto abaixo"}setTimeout(()=>$("cp").textContent="Copiar plano em JSON",1800)};
 $("rs").onclick=()=>{st={done:{},sets:{},moves:{},miss:{},t10:st.t10};save();redraw()};
 $("t10").value=mmss(st.t10);
-[["hrmax","max",150,230],["hrrest","rest",30,100],["lthr","lthr",120,215]].forEach(([id,k,lo,hi])=>{const el=$(id);el.value=st.hr?.[k]||"";
+[["age","age",12,90],["hrmax","max",150,230],["hrrest","rest",30,100],["lthr","lthr",120,215]].forEach(([id,k,lo,hi])=>{const el=$(id);el.value=st.hr?.[k]||"";
  el.addEventListener("change",()=>{const v=parseInt(el.value,10);st.hr=st.hr||{};if(!el.value.trim())delete st.hr[k];else if(v>=lo&&v<=hi)st.hr[k]=v;else{el.value=st.hr[k]||"";return}
   if(st.hr.max&&st.hr.rest&&st.hr.rest>=st.hr.max-40){delete st.hr.rest;$("hrrest").value=""}save();redraw()})});
 $("t10").addEventListener("change",()=>{const m=$("t10").value.trim().match(/^(\d{1,3}):([0-5]\d)$/);if(!m){$("t10").value=mmss(st.t10);return}const s=(+m[1])*60+(+m[2]);if(s<1500||s>5400){$("t10").value=mmss(st.t10);return}st.t10=s;save();redraw()});
