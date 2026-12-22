@@ -297,7 +297,9 @@ pre{overflow:auto;max-height:320px;background:var(--soft);border-radius:12px;pad
 .scrim{position:fixed;inset:0;background:#0006;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:20px 20px 0 0;padding:10px max(16px,3vw) calc(24px + var(--sb));max-width:640px;margin:0 auto;transform:translateY(105%);transition:transform .25s;max-height:88vh;overflow:auto}
 .open .scrim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
-.sheet .gr{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet .sx{position:absolute;top:8px;right:max(12px,2vw);width:36px;height:36px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;z-index:2}.sheet .sx svg{width:16px;height:16px}
+.sheet{touch-action:pan-y;overscroll-behavior:contain}
+.sheet .gr{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 30px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.acts .btn{flex:1 1 140px}
 .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
 .mv{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
@@ -308,7 +310,7 @@ pre{overflow:auto;max-height:320px;background:var(--soft);border-radius:12px;pad
 <div class="restt" id="restt" role="status"><b id="rt">2:00</b><small>Descanso</small><button id="r15">+15 s</button><button id="rx">Saltar</button></div>
 <button class="fab" id="fab" aria-label="Abrir o treino de hoje">+</button>
 <div id="sh"><div class="scrim" id="scrim"></div>
-  <div class="sheet" role="dialog" aria-label="Treino"><div class="gr"></div><div id="sbody"></div></div>
+  <div class="sheet" role="dialog" aria-label="Treino"><div class="gr" aria-hidden="true"></div><button class="sx" id="sx" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="sbody"></div></div>
 </div>
 
 </div>
@@ -575,6 +577,15 @@ function sheet(id){openId=id;const x=find(id),w=plan.weeks[x.week-1],ok=isDone(x
  $("sbody").querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{move(x.id,+b.dataset.mv);redraw()});
 }
 const close=()=>{$("sh").classList.remove("open");openId=null};
+$("sx").onclick=close;
+/* Fechar a deslizar para baixo: só quando o conteúdo está no topo */
+{const sh=document.querySelector(".sheet");let y0=null,dy=0,t0=0,drag=false;
+ sh.addEventListener("touchstart",e=>{if(e.target.closest(".chk,.thumb,[data-pp],input,[data-mv]"))return;y0=e.touches[0].clientY;dy=0;t0=Date.now();drag=false},{passive:true});
+ sh.addEventListener("touchmove",e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;
+  if(!drag){if(d>6&&sh.scrollTop<=0){drag=true;sh.style.transition="none"}else if(Math.abs(d)>6){y0=null;return}else return}
+  dy=Math.max(0,d);e.preventDefault();sh.style.transform=`translateY(${dy}px)`;$("scrim").style.opacity=String(Math.max(0,1-dy/400))},{passive:false});
+ const end=()=>{if(y0===null)return;y0=null;if(!drag)return;drag=false;sh.style.transition="";$("scrim").style.opacity="";const v=dy/Math.max(1,Date.now()-t0);sh.style.transform="";if(dy>100||(v>.5&&dy>40))close()};
+ sh.addEventListener("touchend",end);sh.addEventListener("touchcancel",end)}
 /* ---------- Mover e reagendar ---------- */
 function move(id,to){const w=plan.weeks.find(w=>w.sessions.some(s=>s.id===id)),s=w.sessions.find(s=>s.id===id),from=dayOf(s);if(from===to)return;
  const other=w.sessions.find(o=>o.id!==id&&dayOf(o)===to);
