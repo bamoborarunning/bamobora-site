@@ -1340,6 +1340,17 @@ html[data-page="events"],html[data-page="events"] body,html[data-page="events"] 
 .yt-tape p,.hp-intro p{margin:0;padding:0 clamp(16px,2vw,36px)!important;font-family:"BMB Squeezed","Arial Narrow",sans-serif!important;font-weight:700!important;font-stretch:100%!important;font-size:clamp(30px,3.6vw,64px)!important;line-height:1.44!important;letter-spacing:0!important;word-spacing:0!important;color:#fff!important;text-align:justify!important;text-align-last:left!important;hyphens:manual!important;-webkit-hyphens:manual!important;background:repeating-linear-gradient(to bottom,transparent 0 .155em,#000 .155em 1.415em,transparent 1.415em 1.44em)!important}
 .yt-tape p *,.hp-intro p *{font:inherit!important;color:inherit!important}
 .hp-intro{padding-left:0!important;padding-right:0!important}
+
+@media (max-width:760px){
+ .ftr{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px 12px!important}
+ .ftr>ul{grid-column:auto!important}
+ .ftr__c{grid-column:1/-1!important;justify-self:start!important}
+ .ftr a,.ftr button,.ftr__c,.ftr__lang span{font-size:9px!important;line-height:1.5!important;letter-spacing:.02em!important}
+ .ftr li{overflow-wrap:normal!important}
+ .ftr__lang{flex-wrap:wrap;gap:3px!important}
+}
+
+@media (max-width:760px){.ftr{align-items:start!important}.ftr li{font-size:9px!important;line-height:1.75!important;margin:0!important;padding:0!important}.ftr li a,.ftr li button{display:inline;padding:0!important}.ftr__lang{display:block!important}.ftr__lang span{margin:0 .3em}}
 </style>
 </body>
 </html>
