@@ -756,13 +756,15 @@ body:has(.hdr.over) .stick-buy{opacity:0;pointer-events:none}
     <div class="pad"><span class="lab info-k">Yard Takeovers</span></div>
     <div class="shop-intro pad hp-intro" data-pt="&lt;p&gt;Os &lt;b&gt;Yard Takeovers&lt;/b&gt; são só por convite. Uma noite ou um dia, um lugar, nunca iguais duas vezes. Parte corrida, parte passerelle, parte festa: os momentos em que podes levar contigo uma peça de arte e cultura, e o mundo BAMOBORA ganha vida.&lt;/p&gt;"><p><b>Yard Takeovers</b> are by invitation only. One night or day, one place, never the same twice. Part run, part runway, part party: the moments where you can grab a piece of art and culture, and the BAMOBORA world comes to life.</p></div>
     <div class="hp-grid pad">
-      <figure class="hp"><img src="../img/run-pov-sun-shadow.jpg" alt="BB000: The Pilot." loading="lazy"><figcaption><span data-pt="BB000: O Piloto.">BB000: The Pilot.</span><span class="lab">Braga</span></figcaption></figure>
+      <figure class="hp hp--wide"><img src="../img/run-pov-sun-shadow.jpg" alt="BB000: The Pilot." loading="lazy"><figcaption><span data-pt="BB000: O Piloto.">BB000: The Pilot.</span><span class="lab">Braga</span></figcaption></figure>
       <figure class="hp"><img src="../img/run-group-blue-sky.jpg" alt="BB001: BAMOBORA × Decathlon" loading="lazy"><figcaption><span data-pt="BB001: BAMOBORA × Decathlon">BB001: BAMOBORA × Decathlon</span><span class="lab">Braga</span></figcaption></figure>
       <figure class="hp"><img src="../img/run-motion-blur-film.jpg" alt="BB002: Smash Night. Inner Circle." loading="lazy"><figcaption><span data-pt="BB002: Smash Night. Inner Circle.">BB002: Smash Night. Inner Circle.</span><span class="lab">Braga</span></figcaption></figure>
+      <div class="yt-tape"><p data-pt="“BB000: O Piloto.” Braga / “BB001: BAMOBORA × Decathlon” Braga / “BB002: Smash Night. Inner Circle.” Braga / “BB003: Seis Meses.” 31.07">“BB000: The Pilot.” Braga / “BB001: BAMOBORA × Decathlon” Braga / “BB002: Smash Night. Inner Circle.” Braga / “BB003: Six Months.” 31.07</p></div>
       <figure class="hp"><img src="../img/run-duo-white-wall.jpg" alt="BB003: Six Months." loading="lazy"><figcaption><span data-pt="BB003: Seis Meses.">BB003: Six Months.</span><span class="lab">31.07</span></figcaption></figure>
       <figure class="hp"><img src="../img/run-group-graffiti-wall.jpg" alt="BB004: Night Relay Run × NOCCO" loading="lazy"><figcaption><span data-pt="BB004: Night Relay Run × NOCCO">BB004: Night Relay Run × NOCCO</span><span class="lab">Braga</span></figcaption></figure>
-      <figure class="hp"><img src="../img/run-hair-cobblestone.jpg" alt="BB005: The Festival." loading="lazy"><figcaption><span data-pt="BB005: O Festival.">BB005: The Festival.</span><span class="lab">19.09</span></figcaption></figure>
-      <figure class="hp"><img src="../img/entrada-museu.jpg" alt="BB006: The Louvre." loading="lazy"><figcaption><span data-pt="BB006: O Louvre.">BB006: The Louvre.</span><span class="lab">Paris</span></figcaption></figure>
+      <figure class="hp hp--wide"><img src="../img/run-hair-cobblestone.jpg" alt="BB005: The Festival." loading="lazy"><figcaption><span data-pt="BB005: O Festival.">BB005: The Festival.</span><span class="lab">19.09</span></figcaption></figure>
+      <div class="yt-tape"><p data-pt="“BB004: Night Relay Run × NOCCO” Braga / “BB005: O Festival.” 19.09 / “BB006: O Louvre.” Paris / BB007: Brevemente. Só por convite.">“BB004: Night Relay Run × NOCCO” Braga / “BB005: The Festival.” 19.09 / “BB006: The Louvre.” Paris / BB007: Soon. By invitation.</p></div>
+      <figure class="hp hp--wide"><img src="../img/entrada-museu.jpg" alt="BB006: The Louvre." loading="lazy"><figcaption><span data-pt="BB006: O Louvre.">BB006: The Louvre.</span><span class="lab">Paris</span></figcaption></figure>
       <figure class="hp hp--next"><div class="hp__blank"><span class="lab" data-pt="Anunciado uma vez">Announced once</span></div><figcaption><span data-pt="BB007: Brevemente.">BB007: Soon.</span><span class="lab" data-pt="Só por convite">By invitation</span></figcaption></figure>
     </div>
     <div class="hp-foot pad"><a class="lab ulink" href="#training-division" data-pt="Como ser convidado: corre com a Training Division">How to get invited: run with the Training Division</a></div>
@@ -1324,6 +1326,20 @@ html[data-page="events"],html[data-page="events"] body,html[data-page="events"] 
 @media (max-width:760px){.hp-grid .hp:first-child img{aspect-ratio:4/5!important}}
 
 @media (min-width:761px){.hp-grid .hp img,.hp-grid .hp--next .hp__blank{aspect-ratio:4/5!important}.hp-grid .hp:first-child img{aspect-ratio:21/9!important}}
+
+/* Yard Takeovers v2: no captions, tape text blocks, wide + pairs */
+.hp-grid{gap:clamp(8px,.7vw,12px) clamp(8px,.7vw,12px)!important}
+.hp-grid .hp figcaption{display:none!important}
+.hp-grid .hp--next{display:none!important}
+.hp-grid .hp img{aspect-ratio:2/3!important}
+.hp-grid .hp:first-child{grid-column:auto}
+.hp-grid .hp.hp--wide{grid-column:1/-1}
+.hp-grid .hp.hp--wide img{aspect-ratio:8/7!important}
+@media (min-width:761px){.hp-grid .hp img{aspect-ratio:4/5!important}.hp-grid .hp.hp--wide img{aspect-ratio:16/9!important}}
+.yt-tape{grid-column:1/-1;padding:clamp(20px,3vw,48px) 0 clamp(70px,9vw,150px)}
+.yt-tape p,.hp-intro p{margin:0;padding:0 clamp(16px,2vw,36px)!important;font-family:"BMB Squeezed","Arial Narrow",sans-serif!important;font-weight:700!important;font-stretch:100%!important;font-size:clamp(30px,3.6vw,64px)!important;line-height:1.44!important;letter-spacing:0!important;word-spacing:0!important;color:#fff!important;text-align:justify!important;text-align-last:left!important;hyphens:manual!important;-webkit-hyphens:manual!important;background:repeating-linear-gradient(to bottom,transparent 0 .155em,#000 .155em 1.415em,transparent 1.415em 1.44em)!important}
+.yt-tape p *,.hp-intro p *{font:inherit!important;color:inherit!important}
+.hp-intro{padding-left:0!important;padding-right:0!important}
 </style>
 </body>
 </html>
