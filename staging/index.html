@@ -942,10 +942,10 @@ body:has(.hdr.over) .stick-buy{opacity:0;pointer-events:none}
     if(save){ try{ localStorage.setItem("bmb-lang",l); }catch(e){} } }
   document.querySelectorAll("[data-lang]").forEach(function(b){ b.addEventListener("click",function(){ setLang(b.getAttribute("data-lang"),true); }); });
   function shopCell(id){ var p=P[id], ims=[p.card||p.img].concat(p.extra||[]);
-    return '<a class="sc" href="#'+id+'">'+(p.soon?'<span class="soon-stamp">'+u("soonst")+'</span>':'')+
-      '<span class="sc__meta lab"><span>'+esc(p.name)+' · '+esc(L(p,"variant"))+'</span><span>€XX</span></span>'+
+    return '<a class="sc" href="#'+id+'"><span class="sc__fig">'+
       '<span class="sc__imgs">'+ims.map(function(src,i){return '<img src="'+src+'" alt="'+(i?esc(u("det1")+p.name):esc(L(p,"alt")))+'" loading="lazy"'+(i?'':' class="on"')+'>'}).join("")+'</span>'+
-      (ims.length>1?'<span class="sc__dots" aria-hidden="true">'+ims.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join("")+'</span>':'')+'</a>'; }
+      (ims.length>1?'<span class="sc__dots" aria-hidden="true">'+ims.map(function(_,i){return '<i'+(i?'':' class="on"')+'></i>'}).join("")+'</span>':'')+'</span>'+
+      '<span class="sc__cap"><span class="sc__n">'+esc(p.name)+' · '+esc(L(p,"variant"))+'</span><span class="sc__plus" aria-hidden="true">+</span><span class="sc__p">'+(p.soon?u("soonst"):'XX,XX EUR')+'</span></span></a>'; }
   var FILTERS={"new":{en:"New arrivals",pt:"Novidades",ids:["bora-nata","t38-asfalto","t38-nata","perf-white","short-brown","short-grey","short-black"]},
     t38:{en:"38°41′N",pt:"38°41′N",g:["t38"]},bora:{en:"BORA",pt:"BORA",g:["bora"]},tees:{en:"Tees",pt:"T-shirts",g:["tee","t38","bora"]},perf:{en:"Performance tees",pt:"T-shirts de performance",g:["perf"]},
     shorts:{en:"Shorts",pt:"Calções",g:["short"]},apparel:{en:"Apparel",pt:"Vestuário",g:["tee","t38","bora","perf","short"]},socks:{en:"Socks",pt:"Meias",g:["sock"]},accessories:{en:"Accessories",pt:"Acessórios",g:["sock"]}};
@@ -1269,6 +1269,25 @@ body *:not(.ma-tick span):not(.ma-pm):not(.ma-paren){letter-spacing:.01em!import
 @media (max-width:760px){.sx-txt p.big,.sx-txt h2.big,#manifesto p.big,.shop-intro,.shop-intro *{font-stretch:106%!important}}
 
 .sx-txt p.big,.sx-txt h2.big,#manifesto p.big,.shop-intro,html.pt .shop-intro,.shop-intro p{text-align-last:left!important}
+
+/* store: Zara-like grid */
+html.on-coll,html.on-coll body{--ground:#fff!important;background:#fff!important}
+html.on-coll .shop-pg,html.on-coll main{background:#fff!important}
+.shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(40px,5vw,72px) 4px!important;padding:0!important;background:#fff!important}
+.sc{aspect-ratio:auto!important;background:none!important;overflow:visible!important;border-radius:0!important;color:#111!important}
+.sc__fig{position:relative;display:block;aspect-ratio:1414/2000;background:#e9e8e6;overflow:hidden}
+.sc__fig img{border-radius:0!important}
+.sc__dots{bottom:12px!important}
+.sc__cap{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:12px clamp(8px,0.8vw,12px) 0;font-family:"MA Wide",Arial,sans-serif!important;font-stretch:100%!important;font-weight:400!important;font-size:clamp(12px,0.95vw,14px);line-height:1.45;letter-spacing:.03em!important;text-transform:uppercase}
+.sc__cap *{font-weight:400!important;font-stretch:100%!important;letter-spacing:.03em!important}
+.sc__n{grid-column:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc__plus{grid-column:2;grid-row:1;font-size:1.6em;line-height:.9;font-weight:200!important}
+.sc__p{grid-column:1/-1}
+.sc .soon-stamp{display:none!important}
+@media (max-width:900px){.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:760px){.sc__cap{font-size:12.5px;padding:10px 8px 0}}
+
+.sc__dots{display:none!important}
 </style>
 </body>
 </html>
