@@ -1309,6 +1309,21 @@ body *,body *::before,body *::after{border-radius:0!important}
 .prints-pg .shop-intro p{background:repeating-linear-gradient(to bottom,transparent 0 .02em,#000 .02em 1.2em,transparent 1.2em 1.32em)!important;background-position:0 -.0em!important;padding-top:0!important}
 
 .prints-pg .shop-intro p{line-height:1.44!important;background:repeating-linear-gradient(to bottom,transparent 0 .155em,#000 .155em 1.415em,transparent 1.415em 1.44em)!important}
+
+/* Yard Takeovers: editorial photo grid, one full-width then pairs */
+html[data-page="events"],html[data-page="events"] body,html[data-page="events"] .hp-pg{background:#fff!important;--ground:#fff!important}
+.hp-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:clamp(4px,.5vw,8px)!important;padding:0!important;max-width:none!important;margin:clamp(20px,3vw,44px) 0 0!important}
+.hp-grid .hp{margin:0!important;padding:0!important;display:flex;flex-direction:column}
+.hp-grid .hp:first-child{grid-column:1/-1}
+.hp-grid .hp img{width:100%!important;height:auto!important;aspect-ratio:2/3!important;object-fit:cover!important;border-radius:0!important;display:block}
+.hp-grid .hp:first-child img{aspect-ratio:16/9!important}
+.hp-grid .hp figcaption{display:flex;justify-content:space-between;gap:10px;padding:10px clamp(8px,1vw,14px) clamp(14px,2vw,26px)!important;margin:0!important;font-family:"MA Wide",Arial,sans-serif!important;font-stretch:100%!important;font-size:clamp(12px,.95vw,14px)!important;line-height:1.35!important;text-transform:uppercase;letter-spacing:.03em!important;color:#111!important}
+.hp-grid .hp figcaption *{font-weight:400!important;font-stretch:100%!important;font-size:inherit!important;color:inherit!important;letter-spacing:.03em!important;font-family:inherit!important}
+.hp-grid .hp--next .hp__blank{aspect-ratio:2/3;background:#111!important;color:#fff;display:flex;align-items:center;justify-content:center;border-radius:0!important}
+.hp-grid .hp--next .hp__blank .lab{color:#fff!important}
+@media (max-width:760px){.hp-grid .hp:first-child img{aspect-ratio:4/5!important}}
+
+@media (min-width:761px){.hp-grid .hp img,.hp-grid .hp--next .hp__blank{aspect-ratio:4/5!important}.hp-grid .hp:first-child img{aspect-ratio:21/9!important}}
 </style>
 </body>
 </html>
