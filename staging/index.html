@@ -686,14 +686,15 @@ body:has(.hdr.over) .stick-buy{opacity:0;pointer-events:none}
 </style>
 
 <header class="hdr pad over" id="hdr">
+  <div class="ma-tick" aria-hidden="true"><div class="ma-tick__in"><span>Braga, Lisbon, Collection #001, Yard Takeovers, Training Division, Prints, Rooted in Portugal, Crafted for the world, Not athletes, Still racing, Braga, Lisbon, Collection #001, Yard Takeovers, Training Division, Prints, Rooted in Portugal, Crafted for the world, Not athletes, Still racing, Braga, Lisbon, Collection #001, Yard Takeovers, Training Division, Prints, Rooted in Portugal, Crafted for the world, Not athletes, Still racing, </span><span>Braga, Lisbon, Collection #001, Yard Takeovers, Training Division, Prints, Rooted in Portugal, Crafted for the world, Not athletes, Still racing, Braga, Lisbon, Collection #001, Yard Takeovers, Training Division, Prints, Rooted in Portugal, Crafted for the world, Not athletes, Still racing, Braga, Lisbon, Collection #001, Yard Takeovers, Training Division, Prints, Rooted in Portugal, Crafted for the world, Not athletes, Still racing, </span></div></div>
   <a href="#home" aria-label="BAMOBORA® home" data-pt-aria-label="BAMOBORA® início"><img class="lg-a" src="../img/bamobora-wordmark-asfalto.svg" alt="BAMOBORA®"><img class="lg-n" src="../img/bamobora-wordmark-nata.svg" alt=""><img class="lg-t" src="../img/bamobora-wordmark-tijolo.svg" alt=""></a>
   <nav aria-label="Main" class="spread">
     <a href="#collection" data-pt="Coleção" id="navcoll" aria-haspopup="true" aria-expanded="false" aria-controls="mega">Collection</a>
     <a href="#prints" class="opt">Prints</a>
     <a href="#events" class="opt">Yard Takeovers</a>
     <a href="#training-division" class="opt">Training Division</a>
-    <button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="mpanel" aria-label="Menu" data-pt-aria-label="Menu"><i></i><i></i><i></i></button>
-    <div class="hdr__end"><button type="button" class="srch-btn" id="srchbtn" aria-controls="srch" data-pt="Pesquisar">Search</button><span class="langs" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></span><a href="#collection" class="bag-l" aria-label="Bag" data-pt-aria-label="Cesto"><svg class="bag-ic" viewBox="0 0 24 28" aria-hidden="true"><path d="M3.5 8.5h17l-1.2 17.5H4.7z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 8.5V6.5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="bagcount" id="bag">0</span></a></div>
+    <button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="mpanel" aria-label="Menu" data-pt-aria-label="Menu"><span class="ma-pm" aria-hidden="true"></span><span data-pt="Menu">Menu</span></button>
+    <div class="hdr__end"><span class="langs" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></span><a href="#collection" class="bag-l" aria-label="Bag" data-pt-aria-label="Cesto"><span data-pt="Cesto">Cart</span><span class="ma-paren">(<span class="bagcount" id="bag">0</span>)</span></a></div>
   </nav>
   <div class="mega" id="mega" hidden><div class="mega__in pad"><ul class="mega__lead"><li><a href="#collection/new" data-pt="Novidades">New arrivals</a></li><li><a href="#collection" data-pt="Coleção #001">Collection #001</a></li><li><a href="#collection/t38">38°41′N</a></li><li><a href="#collection/bora">BORA</a></li><li><a href="#collection" data-pt="Ver tudo">Shop all</a></li></ul><div><h4 data-pt="Vestuário">Apparel</h4><ul><li><a href="#collection/tees" data-pt="T-shirts">Tees</a></li><li><a href="#collection/perf" data-pt="T-shirts de performance">Performance tees</a></li><li><a href="#collection/shorts" data-pt="Calções">Shorts</a></li><li><a href="#collection/apparel" data-pt="Tudo">All</a></li></ul></div><div><h4 data-pt="Acessórios">Accessories</h4><ul><li><a href="#collection/socks" data-pt="Meias">Socks</a></li><li><a href="#collection/accessories" data-pt="Tudo">All</a></li></ul></div><div><h4 data-pt="Mais">More</h4><ul><li><a href="#prints">Prints</a></li><li><a href="#training-division">Training Division</a></li><li><a href="#events">Yard Takeovers</a></li></ul></div><a class="mega__img" href="#collection/new"><img src="../img/run-duo-white-wall.jpg" alt="" loading="lazy"><span data-pt="Novidades">New<br>arrivals</span></a></div></div>
   <div class="srch" id="srch" hidden><input id="srchin" type="search" placeholder="Search the collection" data-pt-placeholder="Pesquisar na coleção" aria-label="Search the collection" autocomplete="off"></div>
@@ -1183,6 +1184,69 @@ html.on-home .sx-join .lab{color:var(--muted)!important}
 html.on-home .stick-buy{background:var(--asfalto)!important;color:var(--paper)!important;border-radius:var(--rad)}
 .shop-grid,.more .grid{gap:var(--g)!important}
 @media (max-width:640px){:root{--g:4px;--rad:5px}.kx-logo__row{flex-direction:column;gap:4px;align-items:flex-start}.kx-logo__row{gap:10px 18px}}
+
+/* ===== Mental Athletic test ===== */
+@font-face{font-family:"MA Wide";src:url("fonts/archivo-wdth.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"MA Mono";src:url("fonts/dm-mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+:root{--text:"MA Wide","Helvetica Neue",Arial,sans-serif!important;--photo:"MA Wide","Helvetica Neue",Arial,sans-serif!important;--display:"MA Wide",Arial,sans-serif!important;--big:"MA Wide",Arial,sans-serif!important;--tk:30px;--bar:84px;--top:114px}
+html,html.on-home,html.on-coll,html.on-coll:not(.pt),html[data-page="events"],html.pt{--ground:#f3f1f2!important;--ink:#111!important;--muted:#6f6c6d!important;--line:#dcd9da!important;--panel:#e9e6e7!important}
+body{background:#f3f1f2!important;color:#111}
+body,button,input,.lab,.tag,h1,h2,h3,h4,p,a,li,span{font-stretch:125%}
+body *:not(.ma-tick):not(.ma-tick *){font-weight:800}
+.sx-txt p.big,.sx-txt h2.big,#manifesto p.big{font-family:"MA Wide",sans-serif!important;font-weight:800!important;font-stretch:125%;font-size:clamp(16px,1.95vw,30px)!important;line-height:1.02!important;letter-spacing:.012em!important;text-align:left!important;text-align-last:auto!important;hyphens:manual!important;-webkit-hyphens:manual!important;color:#111!important}
+.lab,.tag{letter-spacing:.02em!important}
+/* header */
+.hdr{grid-template-rows:var(--tk) var(--bar)!important;height:var(--top)!important;background:#fff!important;border-bottom:0!important;color:#111!important}
+.ma-tick{grid-column:1/-1;grid-row:1;align-self:stretch;overflow:hidden;white-space:nowrap;margin:0 calc(-1 * max(var(--gx,46px),env(safe-area-inset-left,0px)));display:flex;align-items:center}
+.ma-tick__in{display:inline-flex;animation:matk 60s linear infinite}
+.ma-tick span{font-family:"MA Mono",ui-monospace,monospace;font-weight:400!important;font-stretch:100%;font-size:14px;letter-spacing:.01em;color:#222;padding-right:0}
+@keyframes matk{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ma-tick__in{animation:none!important}}
+.hdr>a:first-child,.mbtn,.hdr__end{grid-row:2!important}
+.hdr>a:first-child img{width:clamp(110px,8.4vw,150px)!important}
+.mbtn{flex-direction:row!important;align-items:center;gap:.55em!important;width:auto!important;height:auto!important;font-family:"MA Wide",sans-serif!important;font-weight:800!important;font-stretch:125%;font-size:clamp(14px,1.15vw,17px)!important;letter-spacing:.02em!important;text-transform:uppercase;color:#111!important}
+.ma-pm::before{content:"(+)";font-family:"MA Mono",monospace;font-weight:400;font-stretch:100%;letter-spacing:0;font-size:1.05em}
+.mbtn.is-open .ma-pm::before{content:"(\2212)"}
+.hdr .langs{display:none!important}
+.bag-l{width:auto!important;height:auto!important;display:flex!important;align-items:center;gap:.55em;font-family:"MA Wide",sans-serif;font-weight:800;font-stretch:125%;font-size:clamp(14px,1.15vw,17px);letter-spacing:.02em;text-transform:uppercase;color:#111!important}
+.ma-paren{font-family:"MA Mono",monospace;font-weight:400!important;font-stretch:100%;letter-spacing:0;font-size:1.05em}
+.ma-paren *{font-weight:400!important}
+.bag-l .bagcount{position:static!important;background:none!important;color:inherit!important;font:inherit!important;min-width:0!important;height:auto!important;padding:0 .1em!important;line-height:inherit!important;border-radius:0!important}
+.srch{display:none!important}
+.mpanel{top:var(--top)!important;background:#fff!important}
+.mpanel a{font-family:"MA Wide",sans-serif!important;font-weight:800!important;font-stretch:125%;text-transform:uppercase;letter-spacing:.01em}
+html.on-home .sx-hero{margin:calc(var(--top) + var(--g)) var(--g) 0!important;height:calc(100svh - var(--top) - var(--g) * 2)!important}
+main{padding-top:0}
+[id]{scroll-margin-top:calc(var(--top) + 10px)}
+@media (max-width:760px){
+ :root{--tk:26px;--bar:64px;--top:90px}
+ .hdr{height:var(--top)!important}
+ .ma-tick span{font-size:12.5px}
+ .hdr>a:first-child img{width:104px!important}
+ .mbtn,.bag-l{font-size:14px!important}
+ .mpanel{top:var(--top)!important}
+ html.on-home .sx-hero{margin-top:calc(var(--top) + var(--g))!important;height:72svh!important}
+ .sx-txt p.big,.sx-txt h2.big,#manifesto p.big{font-size:16px!important;line-height:1.0!important}
+}
+
+.shop-pg,.hp-pg,.info-pg,.prints-pg,.pdp{padding-top:calc(var(--top) + 6px + env(safe-area-inset-top,0px))!important}
+
+html .hdr,html .hdr.over,html.on-home .hdr,html.on-home .hdr.over,html[data-page] .hdr{background:#fff!important;border-bottom:0!important}
+body *:not(.ma-tick span):not(.ma-pm):not(.ma-paren){letter-spacing:.01em!important}
+.hdr>a:first-child,.mbtn,.bag-l{align-self:center}
+.bag-l,.mbtn{line-height:1!important}
+
+.ftr a,.ftr button,.ftr__c,.ftr__lang span{font-size:clamp(13px,1vw,16px)!important}
+@media (max-width:760px){.ftr a,.ftr button,.ftr__c,.ftr__lang span{font-size:11.5px!important}.ftr li{overflow-wrap:anywhere}}
+
+.mpanel a{font-size:clamp(30px,5vw,80px)!important;line-height:1.02!important}
+@media (max-width:760px){.mpanel a{font-size:8.2vw!important}}
+.shop-intro,html.pt .shop-intro{color:#111!important;text-align:left!important;text-align-last:auto!important;hyphens:manual!important;-webkit-hyphens:manual!important;font-weight:800!important;font-size:clamp(16px,1.95vw,30px)!important;line-height:1.02!important}
+.shop-intro b,html.pt .shop-intro b{font-family:inherit!important;color:inherit!important}
+.shop-intro p+p{margin-top:1em!important}
+.sc__meta{font-size:9.5px!important}
+.soon-stamp{top:auto!important;bottom:clamp(30px,3vw,44px)!important;font-size:9.5px!important}
+.bag-l,.bag-l *{text-decoration:none!important;border-bottom:0!important;box-shadow:none!important}
 </style>
 </body>
 </html>
