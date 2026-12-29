@@ -1294,6 +1294,15 @@ html.on-coll .shop-pg,html.on-coll main{background:#fff!important}
 /* editorial: square corners everywhere */
 :root{--rad:0px!important}
 body *,body *::before,body *::after{border-radius:0!important}
+
+/* Prints: white squeezed text on red bars */
+.prints-pg .shop-intro{padding-left:0!important;padding-right:0!important;padding-top:clamp(20px,3vw,48px)!important}
+.prints-pg .shop-intro p{margin:0;padding:0 clamp(14px,2vw,32px);font-family:"BMB Squeezed","Arial Narrow",sans-serif!important;font-weight:700!important;font-stretch:100%!important;font-size:clamp(46px,7.2vw,132px)!important;line-height:1.16!important;letter-spacing:0!important;color:#fff!important;text-align:justify!important;text-align-last:justify!important;hyphens:manual!important;-webkit-hyphens:manual!important;background:repeating-linear-gradient(to bottom,transparent 0 .04em,#D2141E .04em 1.12em,transparent 1.12em 1.16em)}
+.prints-pg .shop-intro p b{font:inherit!important;color:inherit!important}
+.prints-pg .shop-intro p,.prints-pg .shop-intro p *{font-family:"BMB Squeezed","Arial Narrow",sans-serif!important;font-weight:700!important;font-stretch:100%!important}
+.prints-pg .pad .lab{margin-top:clamp(20px,2.4vw,36px);display:inline-block}
+
+@media (max-width:760px){.ftr li{overflow-wrap:normal!important}.ftr__lang{flex-wrap:wrap}}
 </style>
 </body>
 </html>
