@@ -1356,6 +1356,12 @@ html[data-page="events"],html[data-page="events"] body,html[data-page="events"] 
 .hdr>a[href="#home"] img{width:clamp(170px,14vw,250px)!important;height:auto!important}
 #manifesto p.big{font-size:clamp(28px,3.9vw,70px)!important;line-height:1!important}
 @media (max-width:760px){.hdr>a[href="#home"] img{width:150px!important}#manifesto p.big{font-size:26px!important}}
+
+/* header hugs the logo: no empty band above/below */
+:root{--tk:30px;--bar:46px;--top:76px}
+.hdr{padding-block:0!important;align-items:center!important;align-content:stretch!important}
+.hdr>a[href="#home"]{display:flex;align-items:center;line-height:0}
+@media (max-width:760px){:root{--tk:26px;--bar:38px;--top:64px}}
 </style>
 </body>
 </html>
